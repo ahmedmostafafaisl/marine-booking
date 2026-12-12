@@ -58,6 +58,41 @@ class TimeWindows
         return $this->taken($option, $bounds['start'], $bounds['end']);
     }
 
+    /**
+     * What is still FREE of a period on an operating day: the gaps between the windows taken (and before the moment `$notBefore`, so nothing in the past is offered), earliest first. A gap
+     * shorter than `$minMinutes` (the option's shortest booking) cannot be booked, so it is not listed. After a booking from 12:45 to 16:30 in a period from 09:00 to 17:00 and a 45 minute
+     * minimum this is 09:00 to 12:45 only: the 30 minutes from 16:30 to 17:00 are too short.
+     *
+     * @return list<array{from: Carbon, to: Carbon, minutes: int}>
+     */
+    public function free(ActivityBookingOption $option, ActivitySchedulePeriod $period, Carbon $day, int $minMinutes, ?Carbon $notBefore = null): array
+    {
+        $bounds = $this->bounds($period, $day);
+        $cursor = $notBefore && $notBefore->gt($bounds['start']) ? $notBefore->copy()->setTimezone(self::tz())->startOfMinute() : $bounds['start']->copy();
+        $gaps = [];
+        $close = function (Carbon $from, Carbon $to) use (&$gaps, $minMinutes) {
+            $minutes = intdiv($to->getTimestamp() - $from->getTimestamp(), 60);
+            if ($minutes >= max(1, $minMinutes)) {
+                $gaps[] = ['from' => $from->copy(), 'to' => $to->copy(), 'minutes' => $minutes];
+            }
+        };
+
+        foreach ($this->busy($option, $period, $day) as $w) {
+            if ($w['from']->gt($cursor)) {
+                $close($cursor, $w['from']->lt($bounds['end']) ? $w['from'] : $bounds['end']);
+            }
+            if ($w['to']->gt($cursor)) {
+                $cursor = $w['to']->copy();
+            }
+        }
+
+        if ($cursor->lt($bounds['end'])) {
+            $close($cursor, $bounds['end']);
+        }
+
+        return $gaps;
+    }
+
     /** The first taken window that the window from `$from` to `$to` runs into, or null when it is free. */
     public function conflict(ActivityBookingOption $option, Carbon $from, Carbon $to): ?array
     {

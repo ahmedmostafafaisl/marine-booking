@@ -213,7 +213,9 @@ class CustomerAppTimeWindowTest extends TestCase
         $this->assertEquals([600, 600], [$d['subtotal'], $d['total']]);
         $this->assertEquals([['duration_unit', '30 minutes', 3, 200, 600, 30]], array_map(fn ($l) => [$l['type'], $l['label'], $l['quantity'], $l['unit_price'], $l['total'], $l['unit_minutes']], $d['lines']));
         $this->assertSame(['from' => self::NEXT_SATURDAY.' 09:30', 'to' => self::NEXT_SATURDAY.' 11:00', 'minutes' => 90], array_intersect_key($d['details'], array_flip(['from', 'to', 'minutes'])));
-        $this->assertSame([$p->id, self::NEXT_SATURDAY, '09:00', '13:00', $o->id], [$d['slot']['id'], $d['slot']['date'], $d['slot']['time'], $d['slot']['end_time'], $d['booking_option']['id']]);
+        // The slot is what is booked (the window); the whole departure is under `departure`.
+        $this->assertSame([$p->id, self::NEXT_SATURDAY, '09:30', '11:00', $o->id], [$d['slot']['id'], $d['slot']['date'], $d['slot']['time'], $d['slot']['end_time'], $d['booking_option']['id']]);
+        $this->assertSame(['time' => '09:00', 'end_time' => '13:00', 'operating_date' => self::NEXT_SATURDAY], $d['slot']['departure']);
     }
 
     public function test_a_block_of_any_size_and_price_is_what_the_provider_set(): void
@@ -437,6 +439,41 @@ class CustomerAppTimeWindowTest extends TestCase
     }
 
     // --- Overlapping bookings are not allowed ----------------------------------------------------------------------------------
+
+    public function test_the_summary_shows_the_window_booked_not_the_whole_departure(): void
+    {
+        [$a, , $p] = $this->timed(300, 45, 480, '09:00', '17:00');
+        $d = self::NEXT_SATURDAY;
+
+        $r = $this->summary($this->window($a, $p, '12:45', '16:30'))->assertOk();
+
+        $r->assertJsonPath('data.slot.time', '12:45')->assertJsonPath('data.slot.end_time', '16:30')->assertJsonPath('data.slot.date', $d)
+            ->assertJsonPath('data.slot.duration_minutes', 225)->assertJsonPath('data.slot.duration_label', '3h 45m')
+            ->assertJsonPath('data.slot.departure.time', '09:00')->assertJsonPath('data.slot.departure.end_time', '17:00')
+            ->assertJsonPath('data.details.duration_label', '3h 45m')->assertJsonPath('data.lines.0.quantity', 5)->assertJsonPath('data.total', 1500);
+    }
+
+    public function test_after_a_booking_the_availability_lists_what_is_left_of_the_departure(): void
+    {
+        [$a, , $p] = $this->timed(300, 45, 480, '09:00', '17:00');
+        $d = self::NEXT_SATURDAY;
+        $slot = fn () => collect($this->ca($this->token, 'GET', "/activities/{$a->id}/availability?month=2026-11")->json('data.days'))->firstWhere('date', $d)['slots'][0];
+
+        $this->assertSame([['from' => "{$d} 09:00", 'to' => "{$d} 17:00", 'minutes' => 480]], $slot()['free_windows']);
+
+        $this->book($this->window($a, $p, '12:45', '16:30'))->assertCreated();
+
+        // 16:30 to 17:00 is 30 minutes: shorter than the 45 minute minimum, so it is not offered.
+        $this->assertSame([['from' => "{$d} 09:00", 'to' => "{$d} 12:45", 'minutes' => 225]], $slot()['free_windows']);
+        $this->assertSame(225, $slot()['free_minutes']);
+        $this->assertTrue($slot()['is_available']);
+
+        $this->book($this->window($a, $p, '09:00', '12:45'))->assertCreated();
+
+        $this->assertSame([], $slot()['free_windows']);
+        $this->assertFalse($slot()['is_available'], 'Nothing bookable is left');
+        $this->summary($this->window($a, $p, '16:30', '17:15'))->assertStatus(422);
+    }
 
     public function test_a_booking_keeps_its_window_and_a_second_one_cannot_overlap_it(): void
     {

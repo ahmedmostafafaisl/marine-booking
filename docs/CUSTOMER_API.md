@@ -101,7 +101,7 @@ What a booking is made of is the **reservation type** of its price option, in fo
 - for the others: `price`, the one price (of a unit, of a block of time, of a day, of the whole booking);
 - for a booking **by time**: `increment_minutes` (the block it is made of, and what `price` is the price of), `min_minutes` (the shortest booking) with **`min_minutes_price`** (what the shortest costs), and `max_minutes` (the longest, or `null`).
 
-A departure of an option booked by time also has `booked_windows` (the times already taken inside it, `{from, to}`, so an app can show what is free) and `ends_next_day` (true for a period that runs past midnight, 20:00 to 05:00). The departures of the other options are as they were.
+A departure of an option booked by time also has `free_windows` (what is LEFT of the departure after the bookings: `{from, to, minutes}`, each at least the option's shortest booking, so after 12:45-16:30 of a 09:00-17:00 departure with 45 minute blocks it is 09:00-12:45 only), `free_minutes`, and it is `is_available: false` once no free window is left. It also has `booked_windows` (the times already taken inside it, `{from, to}`, so an app can show what is free) and `ends_next_day` (true for a period that runs past midnight, 20:00 to 05:00). The departures of the other options are as they were.
 
 ### Paying with Tabby or Tamara
 `payment_method: tabby` or `tamara` (the activity must accept it: `allowed_payment_methods`) pays through that gateway. The booking answer has `payment_id`, `payment_status` (`pending`) and **`redirect_url`**: send the customer there. They come back to the app at `PAYMENT_RETURN_*_URL` with `?booking=&payment=&status=` (`paid`, `pending`, `failed`, `cancelled`, `expired`); the status is checked with the gateway, so poll `GET /bookings/{id}` if it says `pending`. `GET /customer/payments/{payment}` has `status`, `failure_code` (`declined`, `cancelled`, `expired`, `mismatch`, `late_payment`, `error`), `checkout_url` (while it is waiting) and `expires_at` (the end of the booking's hold). To **pay again** (after a payment that failed, or another way): `POST /customer/reservations/{uuid}/payments` with `payment_method`; a booking that is still waiting gets the same checkout back, one that is paid is refused (`422`). A gateway that is not ready is `503 PAYMENT_UNAVAILABLE`. See docs/PAYMENTS.md.
@@ -224,3 +224,8 @@ Support tickets are kept with an optional attachment (jpg, png or pdf up to 5 MB
 ## 9. Data
 
 The demo seeder makes six cities and places every demo activity (about one in seven featured). The bulk seeders make cities, conversations, messages and support tickets, apply coupons to bookings before the payments, and give activities a city and a featured flag. `ProviderDemoReviewSeeder` (run after `ProviderMonthlyReservationSeeder`) makes the demo reviews.
+
+
+### Summary of a booking by time
+
+`POST /customer-app/bookings/summary` with `slot_id`, `from` and `to` answers for the WINDOW, not the whole departure: `slot` is the booked window (`time`, `end_time`, `duration_minutes`, `duration_label` such as `3h 45m`; `date` stays the operating day) with the whole departure under `slot.departure`; `details` has `from`, `to`, `minutes` and `duration_label`; the price is the blocks of the window (225 minutes at 45-minute blocks = 5 blocks).

@@ -325,9 +325,12 @@ class Checkout
             'booking_type' => $window ? 'time_window' : ReservationType::of($option->booking_model),
             'reservation_type' => ReservationType::of($option->booking_model),
             'booking_option' => ['id' => $option->id, 'name' => $option->name, 'reservation_type' => ReservationType::of($option->booking_model), 'booking_model' => $option->booking_model->value],
-            'slot' => ['id' => $period->id, 'date' => $day->toDateString(), 'time' => substr($period->start_time, 0, 5), 'end_time' => $period->end_time ? substr($period->end_time, 0, 5) : null],
+            // The slot is what is BOOKED: for a booking by time the window (12:45 to 16:30), not the whole departure, which is `departure`.
+            'slot' => $window
+                ? ['id' => $period->id, 'date' => $day->toDateString(), 'time' => $window['from']->format('H:i'), 'end_time' => $window['to']->format('H:i'), 'duration_minutes' => $window['minutes'], 'duration_label' => self::minutesLabel($window['minutes']), 'departure' => ['time' => substr($period->start_time, 0, 5), 'end_time' => $period->end_time ? substr($period->end_time, 0, 5) : null, 'operating_date' => $day->toDateString()]]
+                : ['id' => $period->id, 'date' => $day->toDateString(), 'time' => substr($period->start_time, 0, 5), 'end_time' => $period->end_time ? substr($period->end_time, 0, 5) : null],
             'details' => ['guests' => $places, 'participants' => $details['participants'], 'quantity' => $details['quantity'], 'duration' => $details['duration']]
-                + ($window ? ['from' => $window['from']->format('Y-m-d H:i'), 'to' => $window['to']->format('Y-m-d H:i'), 'minutes' => $window['minutes']] : []),
+                + ($window ? ['from' => $window['from']->format('Y-m-d H:i'), 'to' => $window['to']->format('Y-m-d H:i'), 'minutes' => $window['minutes'], 'duration_label' => self::minutesLabel($window['minutes'])] : []),
             'lines' => $lines,
             // One person's price, as it always was, for a per-person booking; the unit price (of the unit, the hour, the day, the whole booking) for the rest.
             'unit_price' => $option->booking_model->usesParticipantPricing() ? round($subtotal / max(1, (int) $places), 2) : (float) ($lines[0]['unit_price'] ?? $subtotal),
@@ -339,6 +342,15 @@ class Checkout
             'total' => $totals['total'],
             'coupon' => $coupon,
         ];
+    }
+
+    /** 225 minutes as "3h 45m"; 90 as "1h 30m"; 45 as "45m". */
+    public static function minutesLabel(int $minutes): string
+    {
+        $h = intdiv($minutes, 60);
+        $m = $minutes % 60;
+
+        return trim(($h ? "{$h}h " : '').($m || ! $h ? "{$m}m" : ''));
     }
 
     /** The message that says a coupon applies: its percentage, or the amount it takes off (the coupon's own value when no price is known yet). */
@@ -385,15 +397,19 @@ class Checkout
                     continue;
                 }
                 $left = $option ? $this->placesLeft($activity, $option, $period, $day) : 0;
+                // By time what is left is TIME: the free gaps of the departure, each at least the option's shortest booking. A departure with none is full.
+                $free = $option && $option->booking_model === BookingModel::PerHour
+                    ? $this->windows->free($option, $period, $day, TimeBounds::minutes($option)['min'], now())
+                    : null;
                 $list[] = [
                     'id' => $period->id,
                     'time' => $slot['start'],
                     'end_time' => $period->end_time ? substr($period->end_time, 0, 5) : null,
                     'spots_left' => $left,
-                    'is_available' => $left === null || $left > 0,
-                ] + ($option && $option->booking_model === BookingModel::PerHour
-                    // For an option booked by time: the windows already taken within this period (so the app knows which times are free), and whether the period ends the next day (20:00 to 05:00).
-                    ? ['booked_windows' => array_map(fn (array $w) => ['from' => $w['from']->format('Y-m-d H:i'), 'to' => $w['to']->format('Y-m-d H:i')], $this->windows->busy($option, $period, $day)), 'ends_next_day' => ! $this->windows->bounds($period, $day)['end']->isSameDay($day)]
+                    'is_available' => ($left === null || $left > 0) && ($free === null || $free !== []),
+                ] + ($free !== null
+                    // For an option booked by time: the windows already taken, what is FREE of the departure after them (a booking from 12:45 to 16:30 of 09:00 to 17:00 leaves 09:00 to 12:45), and whether the period ends the next day (20:00 to 05:00).
+                    ? ['free_windows' => array_map(fn (array $w) => ['from' => $w['from']->format('Y-m-d H:i'), 'to' => $w['to']->format('Y-m-d H:i'), 'minutes' => $w['minutes']], $free), 'free_minutes' => array_sum(array_column($free, 'minutes'))] + ['booked_windows' => array_map(fn (array $w) => ['from' => $w['from']->format('Y-m-d H:i'), 'to' => $w['to']->format('Y-m-d H:i')], $this->windows->busy($option, $period, $day)), 'ends_next_day' => ! $this->windows->bounds($period, $day)['end']->isSameDay($day)]
                     : []);
             }
 
