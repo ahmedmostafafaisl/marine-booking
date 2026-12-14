@@ -15,9 +15,9 @@ return [
         'open_app' => 'Open App',
     ],
 
-    // The chat paragraph is empty until it is written in the dashboard (Website settings > Chat).
+    // The standard chat paragraph; change it in the dashboard (Website settings > Chat).
     'chat' => [
-        'paragraph' => '',
+        'paragraph' => "Have a question about a booking or an activity? Chat with our team and we will reply as soon as we can.",
     ],
 
     'footer' => [
