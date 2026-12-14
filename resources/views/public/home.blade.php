@@ -1,19 +1,19 @@
 @extends('public.layout')
 
-@section('title', config('branding.name') . ' — ' . __('public.home.hero_title'))
+@section('title', $site->t('header.brand_name') . ' — ' . $site->t('hero.title'))
 
 @section('content')
     {{-- Hero — a CSS gradient stands in for a real marine photograph
          (no image asset pipeline exists yet); swapping in a real photo
          later is a one-line change to this section's background. --}}
-    <section class="relative text-white" style="background: linear-gradient(135deg, var(--brand-primary) 0%, #0E5A63 50%, var(--brand-accent) 100%);">
+    <section class="relative text-white" style="background: {{ $site->get('hero.background_image') ? 'linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url(' . $site->get('hero.background_image') . ') center/cover' : 'linear-gradient(135deg, var(--brand-primary) 0%, #0E5A63 50%, var(--brand-accent) 100%)' }};">
         <div class="max-w-6xl mx-auto px-6 py-20 md:py-28 text-center">
-            <h1 class="text-3xl md:text-5xl font-semibold mb-4">{{ __('public.home.hero_title') }}</h1>
-            <p class="text-slate-100/90 mb-10 max-w-xl mx-auto">{{ __('public.home.hero_subtitle') }}</p>
+            <h1 class="text-3xl md:text-5xl font-semibold mb-4">{{ $site->t('hero.title') }}</h1>
+            <p class="text-slate-100/90 mb-10 max-w-xl mx-auto">{{ $site->t('hero.subtitle') }}</p>
 
             <form method="GET" action="{{ route('public.activities.index') }}"
                 class="bg-white rounded-2xl p-3 max-w-3xl mx-auto flex flex-col md:flex-row gap-2 shadow-xl">
-                <input type="text" name="location" placeholder="{{ __('public.home.location_placeholder') }}"
+                <input type="text" name="location" placeholder="{{ $site->t('hero.location_placeholder') }}"
                     class="flex-1 rounded-lg px-4 py-3 text-slate-900 text-sm">
 
                 <select name="category_id" class="rounded-lg px-4 py-3 text-slate-600 text-sm md:w-48">
@@ -23,19 +23,20 @@
                     @endforeach
                 </select>
 
-                <input type="text" name="search" placeholder="{{ __('public.home.search_placeholder') }}"
+                <input type="text" name="search" placeholder="{{ $site->t('hero.search_placeholder') }}"
                     class="flex-1 rounded-lg px-4 py-3 text-slate-900 text-sm">
 
                 <button type="submit" class="bg-[var(--brand-accent)] text-white rounded-lg px-8 py-3 font-medium text-sm whitespace-nowrap">
-                    {{ __('public.home.search_button') }}
+                    {{ $site->t('hero.search_button') }}
                 </button>
             </form>
         </div>
     </section>
 
     {{-- Explore Categories --}}
+    @if ($site->get('sections.show_categories'))
     <section class="max-w-6xl mx-auto px-6 py-14">
-        <h2 class="text-xl font-semibold mb-6">{{ __('public.home.categories_title') }}</h2>
+        <h2 class="text-xl font-semibold mb-6">{{ $site->t('sections.categories_title') }}</h2>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             @forelse ($categories as $category)
                 @php
@@ -59,9 +60,12 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Featured Activities --}}
+    @if ($site->get('sections.show_featured'))
     <section class="max-w-6xl mx-auto px-6 py-14">
-        <h2 class="text-xl font-semibold mb-6">{{ __('public.home.featured_title') }}</h2>
+        <h2 class="text-xl font-semibold mb-6">{{ $site->t('sections.featured_title') }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             @forelse ($featuredActivities as $activity)
                 @include('public.partials.featured-activity-card', ['activity' => $activity])
@@ -71,10 +75,12 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Top Rated — only ever shown when at least one activity has reviews --}}
-    @if ($topRatedActivities->isNotEmpty())
+    @if ($site->get('sections.show_top_rated') && $topRatedActivities->isNotEmpty())
         <section class="max-w-6xl mx-auto px-6 py-14">
-            <h2 class="text-xl font-semibold mb-6">{{ __('public.home.top_rated_title') }}</h2>
+            <h2 class="text-xl font-semibold mb-6">{{ $site->t('sections.top_rated_title') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 @foreach ($topRatedActivities as $activity)
                     @include('public.partials.featured-activity-card', ['activity' => $activity])
@@ -84,62 +90,69 @@
     @endif
 
     {{-- Why Choose Us --}}
+    @if ($site->get('sections.show_why_us'))
     <section class="bg-white border-y border-slate-200">
         <div class="max-w-6xl mx-auto px-6 py-14">
-            <h2 class="text-xl font-semibold mb-8 text-center">{{ __('public.home.why_us_title') }}</h2>
+            <h2 class="text-xl font-semibold mb-8 text-center">{{ $site->t('sections.why_us_title') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
                 <div>
                     <span class="text-3xl block mb-3">✅</span>
-                    <p class="font-medium text-slate-800 mb-1">{{ __('public.home.why_us_1_title') }}</p>
-                    <p class="text-sm text-slate-500">{{ __('public.home.why_us_1_body') }}</p>
+                    <p class="font-medium text-slate-800 mb-1">{{ $site->t('sections.why_us_1_title') }}</p>
+                    <p class="text-sm text-slate-500">{{ $site->t('sections.why_us_1_body') }}</p>
                 </div>
                 <div>
                     <span class="text-3xl block mb-3">🔒</span>
-                    <p class="font-medium text-slate-800 mb-1">{{ __('public.home.why_us_2_title') }}</p>
-                    <p class="text-sm text-slate-500">{{ __('public.home.why_us_2_body') }}</p>
+                    <p class="font-medium text-slate-800 mb-1">{{ $site->t('sections.why_us_2_title') }}</p>
+                    <p class="text-sm text-slate-500">{{ $site->t('sections.why_us_2_body') }}</p>
                 </div>
                 <div>
                     <span class="text-3xl block mb-3">⭐</span>
-                    <p class="font-medium text-slate-800 mb-1">{{ __('public.home.why_us_3_title') }}</p>
-                    <p class="text-sm text-slate-500">{{ __('public.home.why_us_3_body') }}</p>
+                    <p class="font-medium text-slate-800 mb-1">{{ $site->t('sections.why_us_3_title') }}</p>
+                    <p class="text-sm text-slate-500">{{ $site->t('sections.why_us_3_body') }}</p>
                 </div>
                 <div>
                     <span class="text-3xl block mb-3">📱</span>
-                    <p class="font-medium text-slate-800 mb-1">{{ __('public.home.why_us_4_title') }}</p>
-                    <p class="text-sm text-slate-500">{{ __('public.home.why_us_4_body') }}</p>
+                    <p class="font-medium text-slate-800 mb-1">{{ $site->t('sections.why_us_4_title') }}</p>
+                    <p class="text-sm text-slate-500">{{ $site->t('sections.why_us_4_body') }}</p>
                 </div>
             </div>
         </div>
     </section>
 
+    @endif
+
     {{-- How It Works --}}
+    @if ($site->get('sections.show_how_it_works'))
     <section class="max-w-6xl mx-auto px-6 py-14">
-        <h2 class="text-xl font-semibold mb-8 text-center">{{ __('public.home.how_it_works_title') }}</h2>
+        <h2 class="text-xl font-semibold mb-8 text-center">{{ $site->t('sections.how_it_works_title') }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             @foreach (['discover', 'choose', 'book', 'enjoy'] as $index => $step)
                 <div class="text-center">
                     <div class="w-10 h-10 rounded-full bg-[var(--brand-accent)] text-white flex items-center justify-center mx-auto mb-3 font-semibold">
                         {{ $index + 1 }}
                     </div>
-                    <p class="font-medium text-slate-800 mb-1">{{ __('public.home.how_it_works_' . $step . '_title') }}</p>
-                    <p class="text-sm text-slate-500">{{ __('public.home.how_it_works_' . $step . '_body') }}</p>
+                    <p class="font-medium text-slate-800 mb-1">{{ $site->t('sections.how_it_works_' . $step . '_title') }}</p>
+                    <p class="text-sm text-slate-500">{{ $site->t('sections.how_it_works_' . $step . '_body') }}</p>
                 </div>
             @endforeach
         </div>
     </section>
 
+    @endif
+
     {{-- Mobile App CTA --}}
+    @if ($site->get('sections.show_app_cta'))
     <section id="download-app" class="bg-[var(--brand-primary)] text-white">
         <div class="max-w-6xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
-                <h2 class="text-2xl font-semibold mb-3">{{ __('public.home.app_cta_title') }}</h2>
-                <p class="text-slate-300 mb-6">{{ __('public.home.app_cta_body') }}</p>
+                <h2 class="text-2xl font-semibold mb-3">{{ $site->t('sections.app_cta_title') }}</h2>
+                <p class="text-slate-300 mb-6">{{ $site->t('sections.app_cta_body') }}</p>
                 <div class="flex flex-wrap gap-3">
-                    <a href="#" class="bg-white text-[var(--brand-primary)] rounded-lg px-5 py-3 text-sm font-medium flex items-center gap-2">
-                        <span></span> {{ __('public.home.app_store_button') }}
+                    <a href="{{ $site->t('sections.app_store_url') ?: '#' }}" class="bg-white text-[var(--brand-primary)] rounded-lg px-5 py-3 text-sm font-medium flex items-center gap-2">
+                        <span></span> {{ $site->t('sections.app_store_label') }}
                     </a>
-                    <a href="#" class="bg-white text-[var(--brand-primary)] rounded-lg px-5 py-3 text-sm font-medium flex items-center gap-2">
-                        <span>▶</span> {{ __('public.home.google_play_button') }}
+                    <a href="{{ $site->t('sections.google_play_url') ?: '#' }}" class="bg-white text-[var(--brand-primary)] rounded-lg px-5 py-3 text-sm font-medium flex items-center gap-2">
+                        <span>▶</span> {{ $site->t('sections.google_play_label') }}
                     </a>
                 </div>
             </div>
@@ -152,4 +165,5 @@
             </div>
         </div>
     </section>
+@endif
 @endsection

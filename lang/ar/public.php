@@ -15,7 +15,13 @@ return [
         'open_app' => 'افتح التطبيق',
     ],
 
+    // The chat paragraph is empty until it is written in the dashboard (Website settings > Chat).
+    'chat' => [
+        'paragraph' => '',
+    ],
+
     'footer' => [
+        'contact_heading' => 'تواصل معنا',
         'tagline' => 'بوابتك إلى مغامرات بحرية لا تُنسى.',
         'categories_heading' => 'الفئات',
         'explore_heading' => 'استكشف',

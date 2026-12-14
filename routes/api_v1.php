@@ -311,6 +311,9 @@ Route::middleware(['auth:sanctum', 'staff.api'])->prefix('admin')->name('api.adm
 
 Route::prefix('public')->name('api.public.')->group(function () {
     Route::get('/cities', [CityController::class, 'index'])->name('cities.index');
+    // The website's content (header, sections, footer, contact, social links) and the chat paragraph, in English and Arabic.
+    Route::get('/settings', [\App\Http\Controllers\Api\Public\SiteSettingController::class, 'index'])->middleware(\App\Http\Middleware\SetApiLocale::class)->name('settings.index');
+    Route::get('/settings/chat', [\App\Http\Controllers\Api\Public\SiteSettingController::class, 'chat'])->middleware(\App\Http\Middleware\SetApiLocale::class)->name('settings.chat');
     Route::get('/categories', [PublicCategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/{category}', [PublicCategoryController::class, 'show'])->name('categories.show');
     Route::get('/activities', [PublicActivityController::class, 'index'])->name('activities.index');

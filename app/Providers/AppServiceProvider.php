@@ -69,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
     protected function registerViewComposers(): void
     {
         View::composer('public.*', function ($view) {
+            $view->with('site', app(\App\Services\SiteSettings::class));
             $view->with('categories', $view->getData()['categories'] ?? app(CategoryRepositoryInterface::class)->activeOrdered());
         });
     }

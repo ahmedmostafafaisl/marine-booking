@@ -44,11 +44,10 @@ class UserManagementService
      */
     public function assignableRoles(User $actor): array
     {
-        $roles = $actor->hasRole('super_admin')
-            ? self::STAFF_ROLES
-            : array_values(array_diff(self::STAFF_ROLES, ['super_admin']));
+        // Every role a staff member can hold, the ones made in the dashboard too: all but the roles of providers and customers.
+        $roles = Role::where('guard_name', 'web')->whereNotIn('name', ['provider', 'customer'])->orderBy('id')->pluck('name')->all();
 
-        return Role::whereIn('name', $roles)->orderBy('id')->pluck('name')->all();
+        return $actor->hasRole('super_admin') ? $roles : array_values(array_diff($roles, ['super_admin']));
     }
 
     /** Admin-created staff account, bypassing OTP: staff sign in to the panel with a password. */

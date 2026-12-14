@@ -15,7 +15,13 @@ return [
         'open_app' => 'Open App',
     ],
 
+    // The chat paragraph is empty until it is written in the dashboard (Website settings > Chat).
+    'chat' => [
+        'paragraph' => '',
+    ],
+
     'footer' => [
+        'contact_heading' => 'Contact Us',
         'tagline' => 'Your gateway to unforgettable marine adventures.',
         'categories_heading' => 'Categories',
         'explore_heading' => 'Explore',

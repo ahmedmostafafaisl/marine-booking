@@ -116,5 +116,6 @@ class RepositoryServiceProvider extends ServiceProvider
         Gate::policy(\Illuminate\Notifications\DatabaseNotification::class, NotificationPolicy::class);
         Gate::policy(\App\Models\ProviderDocument::class, ProviderDocumentPolicy::class);
         Gate::policy(Review::class, ReviewPolicy::class);
+        Gate::policy(\Spatie\Permission\Models\Role::class, \App\Policies\RolePolicy::class);
     }
 }

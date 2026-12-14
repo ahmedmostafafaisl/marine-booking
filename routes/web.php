@@ -179,6 +179,13 @@ Route::prefix('admin')->name('admin.')->middleware('locale')->group(function () 
         Route::post('/reviews/{review}/hide', [ReviewController::class, 'hide'])->name('reviews.hide');
         Route::post('/reviews/{review}/unhide', [ReviewController::class, 'unhide'])->name('reviews.unhide');
 
+        // The website's content (header, sections, footer, contact, social links, chat paragraph) and the roles and their permissions (only a super admin changes them).
+        Route::get('/settings', [\App\Http\Controllers\Web\Admin\SiteSettingController::class, 'index'])->name('settings.index');
+        Route::get('/settings/{group}', [\App\Http\Controllers\Web\Admin\SiteSettingController::class, 'show'])->name('settings.show');
+        Route::put('/settings/{group}', [\App\Http\Controllers\Web\Admin\SiteSettingController::class, 'update'])->name('settings.update');
+        Route::get('/permissions', [\App\Http\Controllers\Web\Admin\RoleController::class, 'permissions'])->name('permissions.index');
+        Route::resource('roles', \App\Http\Controllers\Web\Admin\RoleController::class)->except('show');
+
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export/{type}', [ReportController::class, 'export'])->name('reports.export');
     });

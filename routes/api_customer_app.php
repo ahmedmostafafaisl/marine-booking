@@ -50,6 +50,9 @@ Route::group(['prefix' => 'customer-app', 'as' => 'customer-app.', 'envelope' =>
     Route::get('/pages/terms', [ContentController::class, 'legal'])->defaults('slug', 'terms')->name('pages.terms');
     Route::get('/pages/privacy', [ContentController::class, 'legal'])->defaults('slug', 'privacy')->name('pages.privacy');
     Route::get('/settings', [ContentController::class, 'settings'])->name('settings');
+    // The website's content and the chat paragraph (English and Arabic), set from the dashboard.
+    Route::get('/site-settings', [\App\Http\Controllers\Api\CustomerApp\SiteSettingController::class, 'index'])->name('site-settings');
+    Route::get('/settings/chat', [\App\Http\Controllers\Api\CustomerApp\SiteSettingController::class, 'chat'])->name('settings.chat');
     Route::get('/faqs', [ContentController::class, 'faqs'])->name('faqs');
     Route::get('/about', [ContentController::class, 'about'])->name('about');
 

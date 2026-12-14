@@ -35,8 +35,8 @@
                         ['key' => 'withdrawals', 'route' => 'admin.withdrawals.index', 'permission' => 'withdrawals.view', 'icon' => 'card'],
                         ['key' => 'notifications', 'route' => 'admin.notifications.index', 'permission' => 'notifications.view', 'icon' => 'bell'],
                         ['key' => 'reports', 'route' => 'admin.reports.index', 'permission' => 'reports.view', 'icon' => 'chart'],
-                        ['key' => 'roles', 'route' => null, 'permission' => 'roles.view', 'icon' => 'lock'],
-                        ['key' => 'settings', 'route' => null, 'permission' => 'settings.view', 'icon' => 'cog'],
+                        ['key' => 'roles', 'route' => 'admin.roles.index', 'permission' => 'roles.view', 'icon' => 'lock'],
+                        ['key' => 'settings', 'route' => 'admin.settings.index', 'permission' => 'settings.view', 'icon' => 'cog'],
                     ];
                 @endphp
 

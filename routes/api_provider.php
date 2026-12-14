@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ProviderApp\AccountController;
 use App\Http\Controllers\Api\ProviderApp\ActivityStatusController;
 use App\Http\Controllers\Api\ProviderApp\AnalyticsController;
 use App\Http\Controllers\Api\ProviderApp\ApplicationController;
@@ -85,6 +86,8 @@ Route::group([
 
     // The documents verification is based on: open to an unapproved provider too (they are part of getting approved), and to an approved one (an admin may ask for a new version).
     // How the provider wants to be told things (email, SMS, WhatsApp, news and offers): open to an applicant too, like the rest of onboarding.
+    // Closing the provider account: open to an applicant who was never approved too.
+    Route::delete('/account', [AccountController::class, 'destroy'])->middleware('throttle:provider-bank-account')->name('account.destroy');
     Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show'])->name('notification-preferences.show');
     Route::match(['put', 'patch'], '/notification-preferences', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
     // The document screen in two calls, in four words (not_uploaded, pending, need_update, accepted): the types with REQUIRED or OPTIONAL, and updating one or all of the
