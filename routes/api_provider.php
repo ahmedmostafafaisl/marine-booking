@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ProviderApp\BookingController;
 use App\Http\Controllers\Api\ProviderApp\DocumentTypeController;
 use App\Http\Controllers\Api\ProviderApp\CalendarController;
 use App\Http\Controllers\Api\ProviderApp\CategoryController;
+use App\Http\Controllers\Api\ProviderApp\ConversationController;
 use App\Http\Controllers\Api\ProviderApp\CouponController;
 use App\Http\Controllers\Api\ProviderApp\CustomerController;
 use App\Http\Controllers\Api\ProviderApp\DashboardController;
@@ -134,6 +135,15 @@ Route::group([
         Route::patch('/reviews/{id}/reply', [ReviewController::class, 'update'])->middleware('throttle:provider-review-replies')->name('reviews.reply.update');
         Route::delete('/reviews/{id}/reply', [ReviewController::class, 'destroy'])->middleware('throttle:provider-review-replies')->name('reviews.reply.destroy');
         Route::get('/analytics', [AnalyticsController::class, 'show'])->name('analytics.show');
+
+        // Live chat with the customers who wrote about the provider's activities (Pusher; see docs/CHAT_API.md). The customer starts a conversation, the provider answers.
+        Route::get('/conversations', [ConversationController::class, 'index'])->name('conversations.index');
+        Route::get('/conversations/{id}', [ConversationController::class, 'show'])->name('conversations.show');
+        Route::get('/conversations/{id}/messages', [ConversationController::class, 'messages'])->name('conversations.messages.index');
+        Route::post('/conversations/{id}/messages', [ConversationController::class, 'send'])->middleware('throttle:provider-chat')->name('conversations.messages.store');
+        Route::post('/conversations/{id}/delivered', [ConversationController::class, 'delivered'])->name('conversations.delivered');
+        Route::post('/conversations/{id}/read', [ConversationController::class, 'read'])->name('conversations.read');
+        Route::get('/chat/realtime', [ConversationController::class, 'realtime'])->name('chat.realtime');
 
         // (routes go here)
     });

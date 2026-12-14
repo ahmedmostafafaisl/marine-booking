@@ -206,7 +206,8 @@ class CustomerAppEngagementTest extends TestCase
         $first = $this->start()->assertCreated();
         $again = $this->start()->assertOk();
 
-        $this->assertSame(['id', 'user', 'last_message', 'unread_count'], array_keys($first->json('data')));
+        // The specification's four keys come first; the activity and the Pusher channel are added after them.
+        $this->assertSame(['id', 'user', 'activity', 'last_message', 'unread_count', 'channel'], array_keys($first->json('data')));
         $this->assertSame([$this->a['provider']->id, 'Abdullah Marine Services', null], [$first->json('data.user.id'), $first->json('data.user.name'), $first->json('data.user.is_online')]);
         $this->assertSame([null, 0], [$first->json('data.last_message'), $first->json('data.unread_count')]);
         $this->assertSame($first->json('data.id'), $again->json('data.id'));
@@ -252,7 +253,8 @@ class CustomerAppEngagementTest extends TestCase
         $this->assertSame([$busy, $idle], array_column($rows, 'id'), 'Whoever wrote last is first; one nobody wrote in is last');
         $this->assertSame([2, 0], array_column($rows, 'unread_count'));
         $this->assertSame('Bring a towel', $rows[0]['last_message']['text']);
-        $this->assertSame(['text', 'sent_at'], array_keys($rows[0]['last_message']));
+        // The specification's two, then who wrote it and where it stands (sent / delivered / read).
+        $this->assertSame(['text', 'sent_at', 'is_mine', 'status'], array_keys($rows[0]['last_message']));
     }
 
     public function test_messages_are_newest_first_thirty_a_page_and_marked_mine_or_not(): void
@@ -267,7 +269,7 @@ class CustomerAppEngagementTest extends TestCase
         $this->assertCount(30, $page1->json('data'));
         $this->assertSame(['current_page' => 1, 'last_page' => 2, 'per_page' => 30, 'total' => 35], $page1->json('meta'));
         $this->assertSame('Message 35', $page1->json('data.0.text'));
-        $this->assertSame(['id', 'text', 'is_mine', 'is_read', 'sent_at'], array_keys($page1->json('data.0')));
+        $this->assertSame(['id', 'text', 'sender', 'is_mine', 'is_read', 'status', 'sent_at', 'delivered_at', 'read_at'], array_keys($page1->json('data.0')));
         $this->assertTrue($page1->json('data.0.is_mine'));
         $this->assertFalse($page1->json('data.1.is_mine'));
         $this->assertCount(5, $this->ca($this->token, 'GET', "/conversations/{$c}/messages", ['page' => 2])->json('data'));
@@ -292,7 +294,7 @@ class CustomerAppEngagementTest extends TestCase
 
         $r = $this->ca($this->token, 'POST', "/conversations/{$c}/messages", ['text' => '  Hi, is the trip still on tomorrow?  '])->assertCreated();
 
-        $this->assertSame(['id', 'text', 'is_mine', 'is_read', 'sent_at'], array_keys($r->json('data')));
+        $this->assertSame(['id', 'text', 'sender', 'is_mine', 'is_read', 'status', 'sent_at', 'delivered_at', 'read_at'], array_keys($r->json('data')));
         $this->assertSame(['Hi, is the trip still on tomorrow?', true, false, '2026-11-15T12:00:00Z'], [$r->json('data.text'), $r->json('data.is_mine'), $r->json('data.is_read'), $r->json('data.sent_at')]);
         $this->assertSame('customer', Message::firstOrFail()->sender_type);
         $this->assertNotNull(Conversation::find($c)->last_message_at);

@@ -13,9 +13,9 @@ class Message extends Model
 
     public const PROVIDER = 'provider';
 
-    protected $fillable = ['conversation_id', 'sender_type', 'body', 'read_at', 'created_at'];
+    protected $fillable = ['conversation_id', 'sender_type', 'body', 'read_at', 'delivered_at', 'created_at'];
 
-    protected $casts = ['read_at' => 'datetime', 'created_at' => 'datetime'];
+    protected $casts = ['read_at' => 'datetime', 'delivered_at' => 'datetime', 'created_at' => 'datetime'];
 
     public function conversation()
     {

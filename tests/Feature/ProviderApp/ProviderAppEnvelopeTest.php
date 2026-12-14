@@ -139,7 +139,9 @@ class ProviderAppEnvelopeTest extends TestCase
         sort($withIt);
 
         $expected = [
-            'GET api/v1/provider/apply', 'GET api/v1/provider/bookings', 'GET api/v1/provider/calendar', 'GET api/v1/provider/categories', 'GET api/v1/provider/customers',
+            'GET api/v1/provider/conversations', 'GET api/v1/provider/conversations/{id}', 'GET api/v1/provider/conversations/{id}/messages', 'POST api/v1/provider/conversations/{id}/messages',
+            'POST api/v1/provider/conversations/{id}/delivered', 'POST api/v1/provider/conversations/{id}/read', 'GET api/v1/provider/chat/realtime',
+            'DELETE api/v1/provider/account', 'GET api/v1/provider/apply', 'GET api/v1/provider/bookings', 'GET api/v1/provider/calendar', 'GET api/v1/provider/categories', 'GET api/v1/provider/customers',
             'GET api/v1/provider/dashboard', 'PATCH api/v1/provider/activities/{id}/status', 'PATCH api/v1/provider/profile', 'POST api/v1/provider/profile', 'POST api/v1/provider/apply', 'POST api/v1/provider/apply/resubmit',
             'POST api/v1/provider/bookings/{id}/cancel', 'GET api/v1/provider/earnings', 'GET api/v1/provider/earnings/report', 'GET api/v1/provider/earnings/statement',
             'GET api/v1/provider/earnings/statement/download', 'GET api/v1/provider/bank-account', 'PUT api/v1/provider/bank-account',

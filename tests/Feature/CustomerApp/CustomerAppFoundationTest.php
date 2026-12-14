@@ -33,8 +33,8 @@ class CustomerAppFoundationTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'api/v1/customer-app/'));
 
         // The specification's 34, the coupon check an activity has (POST /activities/{id}/coupons/validate), paying for a booking again (POST /bookings/{id}/pay) and a provider's page, reviews
-        // and activities (GET /providers/{id}, /reviews, /activities), and the website's content with its chat paragraph (GET /site-settings, /settings/chat).
-        $this->assertCount(41, $routes);
+        // and activities (GET /providers/{id}, /reviews, /activities), and the website's content with its chat paragraph (GET /site-settings, /settings/chat), and the live chat (POST /activities/{id}/conversation, GET /chat/realtime, POST /conversations/{id}/delivered and /read).
+        $this->assertCount(45, $routes);
         foreach ($routes as $route) {
             $this->assertSame('customer-app', $route->getAction('envelope'), $route->uri());
         }

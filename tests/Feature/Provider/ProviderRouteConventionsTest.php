@@ -122,6 +122,8 @@ class ProviderRouteConventionsTest extends TestCase
             // How the provider wants to be told things (email, SMS, WhatsApp, news and offers): an applicant can say how they want to be reached.
             'GET api/v1/provider/notification-preferences',
             'PUT api/v1/provider/notification-preferences',
+            // Closing the provider account: open to an applicant who was never approved too.
+            'DELETE api/v1/provider/account',
         ];
 
         // The ONLY provider routes that also accept a CUSTOMER's token: the ones a customer needs to become a provider. Any other route that lets a customer in is a mistake.

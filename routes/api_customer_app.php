@@ -67,6 +67,11 @@ Route::group(['prefix' => 'customer-app', 'as' => 'customer-app.', 'envelope' =>
         Route::get('/conversations', [ConversationController::class, 'index'])->name('conversations.index');
         Route::get('/conversations/{id}/messages', [ConversationController::class, 'messages'])->name('conversations.messages.index');
         Route::post('/conversations/{id}/messages', [ConversationController::class, 'send'])->middleware('throttle:customer-app-message')->name('conversations.messages.store');
+        // Live chat (Pusher): the conversation of an activity (made if there is none), the connection details, and the delivered / read receipts.
+        Route::post('/activities/{id}/conversation', [ConversationController::class, 'forActivity'])->middleware('throttle:customer-app-message')->name('activities.conversation');
+        Route::get('/chat/realtime', [ConversationController::class, 'realtime'])->name('chat.realtime');
+        Route::post('/conversations/{id}/delivered', [ConversationController::class, 'delivered'])->name('conversations.delivered');
+        Route::post('/conversations/{id}/read', [ConversationController::class, 'read'])->name('conversations.read');
 
         // A coupon checked for an activity, before it is used: its own rules, and what it takes off a booking when the booking is described. Limited so it cannot be used to guess codes.
         Route::post('/activities/{id}/coupons/validate', [CouponController::class, 'validate'])->middleware('throttle:customer-app-coupon')->name('activities.coupons.validate');

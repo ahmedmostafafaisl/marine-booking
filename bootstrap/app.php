@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/api_customer_app.php'));
         },
     )
+    ->withBroadcasting(__DIR__ . '/../routes/channels.php', ['prefix' => 'api/v1/chat', 'middleware' => ['api', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
 

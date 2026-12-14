@@ -7,7 +7,7 @@ use App\Models\Customer;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Provider;
-use Illuminate\Support\Facades\DB;
+use App\Services\Chat\ChatService;
 
 /**
  * A customer's conversations with providers. One conversation per customer, provider and activity; the provider must be one that can be talked to
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Messaging
 {
-    public function __construct(private readonly ActivityCatalog $catalog) {}
+    public function __construct(private readonly ActivityCatalog $catalog, private readonly ChatService $chat) {}
 
     /** @return array{0: Conversation, 1: bool} the conversation and whether it was just made */
     public function start(Customer $customer, int $providerId, int $activityId): array
@@ -35,48 +35,29 @@ class Messaging
 
     public function own(Customer $customer, string $id): Conversation
     {
-        return (ctype_digit($id) ? Conversation::where('customer_id', $customer->id)->find((int) $id) : null) ?? throw ProviderApiException::notFound('Conversation not found.');
+        return $this->chat->own(Message::CUSTOMER, $customer, $id);
     }
 
     public function send(Conversation $conversation, string $text): Message
     {
-        return DB::transaction(function () use ($conversation, $text) {
-            $message = Message::create(['conversation_id' => $conversation->id, 'sender_type' => Message::CUSTOMER, 'body' => $text, 'created_at' => now()]);
-            $conversation->update(['last_message_at' => $message->created_at]);
-
-            return $message;
-        });
+        return $this->chat->send($conversation, Message::CUSTOMER, $text);
     }
 
     /** What the customer has not read yet: the provider's messages nobody opened. */
     public function unreadCount(Conversation $c): int
     {
-        return $c->messages()->where('sender_type', Message::PROVIDER)->whereNull('read_at')->count();
+        return $this->chat->unread($c, Message::CUSTOMER);
     }
 
     /** @return array<string, mixed> */
     public function present(Conversation $c): array
     {
-        $c->loadMissing(['provider', 'lastMessage']);
-        $last = $c->lastMessage;
-
-        return [
-            'id' => $c->id,
-            'user' => [
-                'id' => $c->provider->id,
-                'name' => $c->provider->business_name,
-                'avatar' => $this->catalog->url($c->provider->logo),
-                // There is no presence service behind the platform, so whether a provider is online is not known.
-                'is_online' => null,
-            ],
-            'last_message' => $last ? ['text' => $last->body, 'sent_at' => $last->created_at->utc()->format('Y-m-d\TH:i:s\Z')] : null,
-            'unread_count' => $this->unreadCount($c),
-        ];
+        return $this->chat->presentConversation($c, Message::CUSTOMER);
     }
 
     /** @return array<string, mixed> */
     public function presentMessage(Message $m): array
     {
-        return ['id' => $m->id, 'text' => $m->body, 'is_mine' => $m->sender_type === Message::CUSTOMER, 'is_read' => $m->read_at !== null, 'sent_at' => $m->created_at->utc()->format('Y-m-d\TH:i:s\Z')];
+        return $this->chat->presentMessage($m, Message::CUSTOMER);
     }
 }
