@@ -60,6 +60,10 @@ class PaymentService
 
         // The method the customer chose decides the gateway: Tabby and Tamara have their own, every other method goes to the default one.
         $method = $params['payment_method'] ?? $reservation->payment_method;
+
+        // Before any gateway is even chosen: a method the provider did not turn on for this activity is refused whichever gateway would have served it (outside production an
+        // unready Tabby or Tamara is served by the mock, which must not make the choice optional), and nothing is stored or sent.
+        $this->assertMethodAllowedForActivity($reservation, (string) $method);
         $gatewayName = $this->gateways()->gatewayNameForMethod($method);
         $gateway = $this->gatewayFor($gatewayName);
 
@@ -203,13 +207,17 @@ class PaymentService
         }
     }
 
-    /** The method must be one the provider accepts for this activity, the gateway must take the currency, and the booking must be worth paying for. */
-    protected function assertMethodUsable(Reservation $reservation, string $method, AsyncPaymentGateway $gateway): void
+    /** Tabby and Tamara only where the provider accepts them for the activity (the provider chooses, for each activity). */
+    protected function assertMethodAllowedForActivity(Reservation $reservation, string $method): void
     {
         if (in_array($method, ['tabby', 'tamara'], true) && ! ($reservation->activity?->{'allows_'.$method})) {
             throw ValidationException::withMessages(['payment_method' => [ucfirst($method).' is not accepted for this activity.']]);
         }
+    }
 
+    /** The gateway must take the currency, and the booking must be worth paying for. */
+    protected function assertMethodUsable(Reservation $reservation, string $method, AsyncPaymentGateway $gateway): void
+    {
         if (! in_array(strtoupper((string) $reservation->currency), $gateway->currencies(), true)) {
             throw ValidationException::withMessages(['payment_method' => [ucfirst($method).' does not take payments in '.strtoupper((string) $reservation->currency).'.']]);
         }

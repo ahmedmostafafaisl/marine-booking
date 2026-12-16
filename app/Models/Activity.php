@@ -12,6 +12,9 @@ class Activity extends Model
 
     protected $attributes = [
         'status' => 'draft',
+        // Costs the provider money: off until they turn it on for the activity (also the column default, see 2026_12_16_100000).
+        'allows_tabby' => false,
+        'allows_tamara' => false,
     ];
 
     protected $fillable = [
