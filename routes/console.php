@@ -24,3 +24,6 @@ Schedule::command('reservations:complete-past')->daily();
 
 // Anything completed in another way (or before the wallet existed) is posted to the provider wallets too.
 Schedule::command('wallet:sync')->dailyAt('00:30');
+
+// Tokens past SANCTUM_TOKEN_EXPIRATION_MINUTES are dead weight in personal_access_tokens: remove the ones that expired more than a day ago.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

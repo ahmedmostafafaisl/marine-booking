@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Minutes a token lives (null = never). A lost phone keeps its sign-in forever otherwise: set e.g. SANCTUM_TOKEN_EXPIRATION_MINUTES=129600 (90 days). The apps must handle 401 by signing in again.
+    'expiration' => env('SANCTUM_TOKEN_EXPIRATION_MINUTES') ? (int) env('SANCTUM_TOKEN_EXPIRATION_MINUTES') : null,
 
     /*
     |--------------------------------------------------------------------------

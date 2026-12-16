@@ -35,7 +35,10 @@ class SiteSettingsTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee(__('public.home.hero_title'))
             ->assertSee(__('public.footer.tagline'))
-            ->assertDontSee('id="chat"', false);
+            ->assertSee('id="chat"', false)
+            ->assertSee(__('public.chat.paragraph'));
+
+        $this->getJson('/api/v1/public/settings/chat', ['Accept-Language' => 'ar'])->assertJsonPath('data.value', trans('public.chat.paragraph', [], 'ar'))->assertJsonPath('data.en', trans('public.chat.paragraph', [], 'en'));
     }
 
     public function test_every_group_page_renders_for_a_super_admin_in_both_languages(): void

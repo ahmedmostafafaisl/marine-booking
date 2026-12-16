@@ -22,7 +22,7 @@ class ConversationController extends ProviderAppController
         $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:50']]);
 
         $page = Conversation::where('provider_id', $this->provider($request)->id)->whereNotNull('last_message_at')
-            ->with(['customer.user', 'activity.coverImage', 'lastMessage.attachments'])
+            ->withCount(ChatService::withUnread(Message::PROVIDER))->with(['customer.user', 'activity.coverImage', 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')->orderByDesc('id')
             ->paginate($request->integer('per_page', 20), ['*'], 'page', $request->integer('page', 1));
 
