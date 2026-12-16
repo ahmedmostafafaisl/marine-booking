@@ -199,9 +199,22 @@ class ChatService
         return $ids;
     }
 
+    /** What `$side` has not read. A list loads it for every row at once (see withUnread()); one conversation counts its own. */
     public function unread(Conversation $c, string $side): int
     {
+        $loaded = $c->getAttribute("unread_for_{$side}");
+
+        if ($loaded !== null) {
+            return (int) $loaded;
+        }
+
         return $c->messages()->where('sender_type', '!=', $side)->whereNull('read_at')->count();
+    }
+
+    /** For a list of conversations: the unread count of `$side` for every row in the same query. */
+    public static function withUnread(string $side): array
+    {
+        return ["messages as unread_for_{$side}" => fn ($q) => $q->where('sender_type', '!=', $side)->whereNull('read_at')];
     }
 
     public function status(Message $m): string

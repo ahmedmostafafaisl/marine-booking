@@ -28,7 +28,7 @@ class ConversationController extends CustomerAppController
     /** The latest activity first; one nobody has written in yet comes last. */
     public function index(PageRequest $request)
     {
-        $page = Conversation::where('customer_id', $this->customer($request)->id)->with(['provider', 'lastMessage.attachments'])
+        $page = Conversation::where('customer_id', $this->customer($request)->id)->withCount(\App\Services\Chat\ChatService::withUnread(Message::CUSTOMER))->with(['provider', 'lastMessage.attachments'])
             ->orderByRaw('last_message_at IS NULL')->orderByDesc('last_message_at')->orderByDesc('id')
             ->paginate($request->perPage(), ['*'], 'page', $request->integer('page', 1));
 
