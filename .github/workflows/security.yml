@@ -1,0 +1,41 @@
+name: Dependency security
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    paths: [composer.json, composer.lock, .github/workflows/security.yml]
+  # New advisories appear without any change here: look again every Monday.
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Composer audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+
+      - name: composer.json is valid and the lock matches it
+        run: composer validate --strict --no-check-publish
+
+      - name: Every platform requirement of the lock is met
+        run: composer check-platform-reqs --lock
+
+      # No --ignore-severity / ignore list on purpose: an advisory is fixed (update the package) or the check stays red.
+      - name: Advisories, all packages
+        run: composer audit --locked
+
+      - name: Advisories, production packages only
+        run: composer audit --locked --no-dev
