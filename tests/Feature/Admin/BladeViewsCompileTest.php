@@ -36,23 +36,51 @@ class BladeViewsCompileTest extends TestCase
         $broken = [];
 
         foreach ($views as $path) {
-            try {
-                token_get_all(Blade::compileString(file_get_contents($path)), TOKEN_PARSE);
-            } catch (ParseError $e) {
-                $broken[] = str_replace(resource_path('views').'/', '', $path).': '.$e->getMessage().' (line '.$e->getLine().' of the compiled view)';
+            if (($problem = $this->problemIn(file_get_contents($path))) !== null) {
+                $broken[] = str_replace(resource_path('views').'/', '', $path).': '.$problem;
             }
         }
 
         $this->assertSame([], $broken, "These views compile to invalid PHP:\n - ".implode("\n - ", $broken));
     }
 
+    /**
+     * What is wrong with the PHP a template compiles to, or null. Two ways it shows, and the check looks for both:
+     *  - invalid PHP (a ParseError): the page is a server error;
+     *  - a PHP block that opens as `<?php(` or `<?php$x`: PHP only opens a block when whitespace follows `<?php`, so the whole block is PRINTED as text on the page, with no error at
+     *    all. This is what the trap below compiles to in the current Blade (older versions gave a ParseError), so a check for parse errors alone would let it through.
+     */
+    private function problemIn(string $template): ?string
+    {
+        $compiled = Blade::compileString($template);
+
+        if (preg_match('/<\?php(?![\s=])/', $compiled, $m, PREG_OFFSET_CAPTURE)) {
+            return 'a PHP block is opened without whitespace after <?php, so it is printed as text (line '.(substr_count(substr($compiled, 0, $m[0][1]), "\n") + 1).' of the compiled view)';
+        }
+
+        try {
+            token_get_all($compiled, TOKEN_PARSE);
+        } catch (ParseError $e) {
+            return $e->getMessage().' (line '.$e->getLine().' of the compiled view)';
+        }
+
+        return null;
+    }
+
     public function test_the_check_really_catches_the_inline_php_trap(): void
     {
-        // Proves the test above is not vacuous: the exact mistake that broke two pages.
+        // Proves the test above is not vacuous: the exact mistake that broke two pages (an inline @php(...) paired with a later @php ... @endphp block).
         $trap = "@php(\$deleted = true)\n<div>hello</div>\n@php\n    \$other = 1;\n@endphp\n";
 
-        $this->expectException(ParseError::class);
+        $this->assertNotNull($this->problemIn($trap), 'the trap must be reported');
+    }
 
-        token_get_all(Blade::compileString($trap), TOKEN_PARSE);
+    public function test_the_check_does_not_flag_correct_php_blocks(): void
+    {
+        $inlineOnly = "@php(\$a = 1)\n<p>{{ \$a }}</p>\n@if (true)\nyes\n@endif\n@foreach ([1] as \$i)\n{{ \$i }}\n@endforeach\n";
+        $blockOnly = "<p>x</p>\n@php\n    \$b = 2;\n@endphp\n<p>{{ \$b }}</p>\n@php\n    \$c = 3;\n@endphp\n";
+
+        $this->assertNull($this->problemIn($inlineOnly));
+        $this->assertNull($this->problemIn($blockOnly));
     }
 }
