@@ -38,9 +38,9 @@ class Messaging
         return $this->chat->own(Message::CUSTOMER, $customer, $id);
     }
 
-    public function send(Conversation $conversation, string $text): Message
+    public function send(Conversation $conversation, ?string $text, array $files = []): Message
     {
-        return $this->chat->send($conversation, Message::CUSTOMER, $text);
+        return $this->chat->send($conversation, Message::CUSTOMER, $text, $files);
     }
 
     /** What the customer has not read yet: the provider's messages nobody opened. */

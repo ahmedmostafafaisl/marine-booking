@@ -22,7 +22,7 @@ class ConversationController extends ProviderAppController
         $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:50']]);
 
         $page = Conversation::where('provider_id', $this->provider($request)->id)->whereNotNull('last_message_at')
-            ->with(['customer.user', 'activity.coverImage', 'lastMessage'])
+            ->with(['customer.user', 'activity.coverImage', 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')->orderByDesc('id')
             ->paginate($request->integer('per_page', 20), ['*'], 'page', $request->integer('page', 1));
 
@@ -43,7 +43,7 @@ class ConversationController extends ProviderAppController
         $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:50']]);
         $conversation = $this->chat->own(Message::PROVIDER, $this->provider($request), $id);
 
-        $page = $conversation->messages()->orderByDesc('id')->paginate($request->integer('per_page', (int) config('customer_app.messages_per_page')), ['*'], 'page', $request->integer('page', 1));
+        $page = $conversation->messages()->with('attachments')->orderByDesc('id')->paginate($request->integer('per_page', (int) config('customer_app.messages_per_page')), ['*'], 'page', $request->integer('page', 1));
         $data = collect($page->items())->map(fn (Message $m) => $this->chat->presentMessage($m, Message::PROVIDER))->all();
 
         $this->chat->markRead($conversation, Message::PROVIDER, collect($page->items())->filter(fn (Message $m) => $m->sender_type === Message::CUSTOMER && $m->read_at === null)->pluck('id')->all());
@@ -55,7 +55,7 @@ class ConversationController extends ProviderAppController
     {
         $conversation = $this->chat->own(Message::PROVIDER, $this->provider($request), $id);
 
-        return $this->created($this->chat->presentMessage($this->chat->send($conversation, Message::PROVIDER, $request->validated('text')), Message::PROVIDER), 'Message sent');
+        return $this->created($this->chat->presentMessage($this->chat->send($conversation, Message::PROVIDER, $request->validated('text'), $request->attachmentFiles()), Message::PROVIDER), 'Message sent');
     }
 
     public function delivered(Request $request, string $id)

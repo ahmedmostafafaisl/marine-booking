@@ -254,7 +254,7 @@ class CustomerAppEngagementTest extends TestCase
         $this->assertSame([2, 0], array_column($rows, 'unread_count'));
         $this->assertSame('Bring a towel', $rows[0]['last_message']['text']);
         // The specification's two, then who wrote it and where it stands (sent / delivered / read).
-        $this->assertSame(['text', 'sent_at', 'is_mine', 'status'], array_keys($rows[0]['last_message']));
+        $this->assertSame(['text', 'attachments_count', 'sent_at', 'is_mine', 'status'], array_keys($rows[0]['last_message']));
     }
 
     public function test_messages_are_newest_first_thirty_a_page_and_marked_mine_or_not(): void
@@ -269,7 +269,7 @@ class CustomerAppEngagementTest extends TestCase
         $this->assertCount(30, $page1->json('data'));
         $this->assertSame(['current_page' => 1, 'last_page' => 2, 'per_page' => 30, 'total' => 35], $page1->json('meta'));
         $this->assertSame('Message 35', $page1->json('data.0.text'));
-        $this->assertSame(['id', 'text', 'sender', 'is_mine', 'is_read', 'status', 'sent_at', 'delivered_at', 'read_at'], array_keys($page1->json('data.0')));
+        $this->assertSame(['id', 'text', 'attachments', 'sender', 'is_mine', 'is_read', 'status', 'sent_at', 'delivered_at', 'read_at'], array_keys($page1->json('data.0')));
         $this->assertTrue($page1->json('data.0.is_mine'));
         $this->assertFalse($page1->json('data.1.is_mine'));
         $this->assertCount(5, $this->ca($this->token, 'GET', "/conversations/{$c}/messages", ['page' => 2])->json('data'));
@@ -294,7 +294,7 @@ class CustomerAppEngagementTest extends TestCase
 
         $r = $this->ca($this->token, 'POST', "/conversations/{$c}/messages", ['text' => '  Hi, is the trip still on tomorrow?  '])->assertCreated();
 
-        $this->assertSame(['id', 'text', 'sender', 'is_mine', 'is_read', 'status', 'sent_at', 'delivered_at', 'read_at'], array_keys($r->json('data')));
+        $this->assertSame(['id', 'text', 'attachments', 'sender', 'is_mine', 'is_read', 'status', 'sent_at', 'delivered_at', 'read_at'], array_keys($r->json('data')));
         $this->assertSame(['Hi, is the trip still on tomorrow?', true, false, '2026-11-15T12:00:00Z'], [$r->json('data.text'), $r->json('data.is_mine'), $r->json('data.is_read'), $r->json('data.sent_at')]);
         $this->assertSame('customer', Message::firstOrFail()->sender_type);
         $this->assertNotNull(Conversation::find($c)->last_message_at);

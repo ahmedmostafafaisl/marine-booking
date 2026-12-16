@@ -9,12 +9,16 @@ use App\Exceptions\ProviderApiException;
 use App\Models\Conversation;
 use App\Models\Customer;
 use App\Models\Message;
+use App\Models\MessageAttachment;
 use App\Models\Provider;
 use App\Models\User;
 use App\Services\CustomerApp\ActivityCatalog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -63,7 +67,10 @@ class ChatService
 
     // --- Sending and states -----------------------------------------------------------------------------------------------
 
-    public function send(Conversation $conversation, string $side, string $text): Message
+    /**
+     * @param  array<int, UploadedFile>  $files  pictures and files sent with the message (already validated: see the send requests); the text may be empty when there are files
+     */
+    public function send(Conversation $conversation, string $side, ?string $text, array $files = []): Message
     {
         $conversation->loadMissing(['provider', 'customer.user']);
 
@@ -74,12 +81,30 @@ class ChatService
             throw ProviderApiException::conflict('This customer is no longer available.', 'CONFLICT');
         }
 
-        $message = DB::transaction(function () use ($conversation, $side, $text) {
-            $message = Message::create(['conversation_id' => $conversation->id, 'sender_type' => $side, 'body' => $text, 'created_at' => now()]);
-            $conversation->update(['last_message_at' => $message->created_at]);
+        $stored = [];
 
-            return $message;
-        });
+        try {
+            $message = DB::transaction(function () use ($conversation, $side, $text, $files, &$stored) {
+                $message = Message::create(['conversation_id' => $conversation->id, 'sender_type' => $side, 'body' => $text === '' ? null : $text, 'created_at' => now()]);
+
+                foreach ($files as $file) {
+                    $stored[] = $this->keep($message, $conversation, $file);
+                }
+
+                $conversation->update(['last_message_at' => $message->created_at]);
+
+                return $message;
+            });
+        } catch (Throwable $e) {
+            // Nothing was saved, so the files that were already written go too.
+            foreach ($stored as $attachment) {
+                Storage::disk('local')->delete($attachment->path);
+            }
+
+            throw $e;
+        }
+
+        $message->setRelation('attachments', collect($stored));
 
         $this->push(new MessageSent($conversation->id, $this->presentBroadcast($message)));
 
@@ -92,6 +117,33 @@ class ChatService
         ]));
 
         return $message;
+    }
+
+    /** Writes one upload to the private disk and records it. The type is the one found IN the file (the validation already refused anything else), not the one the sender claimed. */
+    private function keep(Message $message, Conversation $conversation, UploadedFile $file): MessageAttachment
+    {
+        $mime = (string) $file->getMimeType();
+        $isImage = str_starts_with($mime, 'image/') && in_array($file->extension(), (array) config('chat.attachments.images'), true);
+        $size = $isImage ? @getimagesize($file->getRealPath()) : false;
+        $name = Str::limit(trim(preg_replace('/[\x00-\x1F\x7F\/\\\\]+/u', '', $file->getClientOriginalName()) ?: 'file.'.$file->extension()), 150, '');
+
+        return $message->attachments()->create([
+            'kind' => $isImage ? MessageAttachment::IMAGE : MessageAttachment::FILE,
+            'path' => $file->storeAs("chat/{$conversation->id}", Str::uuid().'.'.$file->extension(), 'local'),
+            'name' => $name,
+            'mime' => $mime,
+            'size' => $file->getSize(),
+            'width' => $size ? $size[0] : null,
+            'height' => $size ? $size[1] : null,
+        ]);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function presentAttachments(Message $m): array
+    {
+        return $m->attachments->map(fn (MessageAttachment $a) => [
+            'id' => $a->id, 'kind' => $a->kind, 'name' => $a->name, 'mime' => $a->mime, 'size' => $a->size, 'width' => $a->width, 'height' => $a->height, 'url' => $a->url(),
+        ])->values()->all();
     }
 
     /**
@@ -167,7 +219,7 @@ class ChatService
     /** A message as it goes through Pusher: the same for both sides (the app decides which is "mine" by `sender`). */
     public function presentBroadcast(Message $m): array
     {
-        return ['id' => $m->id, 'conversation_id' => $m->conversation_id, 'sender' => $m->sender_type, 'text' => $m->body, 'status' => $this->status($m), 'sent_at' => $this->iso($m->created_at)];
+        return ['id' => $m->id, 'conversation_id' => $m->conversation_id, 'sender' => $m->sender_type, 'text' => (string) $m->body, 'attachments' => $this->presentAttachments($m), 'status' => $this->status($m), 'sent_at' => $this->iso($m->created_at)];
     }
 
     /** A message for the REST answers, from the point of view of `$side`. `is_read` and `is_mine` keep the names the customer app already uses. */
@@ -175,7 +227,8 @@ class ChatService
     {
         return [
             'id' => $m->id,
-            'text' => $m->body,
+            'text' => (string) $m->body,
+            'attachments' => $this->presentAttachments($m),
             'sender' => $m->sender_type,
             'is_mine' => $m->sender_type === $side,
             'is_read' => $m->read_at !== null,
@@ -189,7 +242,7 @@ class ChatService
     /** A conversation in a list: the OTHER party (name and picture), the activity, the last message and what is unread. */
     public function presentConversation(Conversation $c, string $side): array
     {
-        $c->loadMissing(['provider' => fn ($q) => $q->withTrashed(), 'customer.user', 'activity.coverImage', 'lastMessage']);
+        $c->loadMissing(['provider' => fn ($q) => $q->withTrashed(), 'customer.user', 'activity.coverImage', 'lastMessage.attachments']);
         $last = $c->lastMessage;
 
         $other = $side === Message::CUSTOMER
@@ -200,7 +253,7 @@ class ChatService
             'id' => $c->id,
             'user' => $other + ['is_online' => null],   // there is no presence service behind the platform, so online is not known
             'activity' => $c->activity ? ['id' => $c->activity->id, 'title' => $c->activity->title, 'image' => $this->catalog->url($c->activity->coverImage?->path)] : null,
-            'last_message' => $last ? ['text' => $last->body, 'sent_at' => $this->iso($last->created_at), 'is_mine' => $last->sender_type === $side, 'status' => $this->status($last)] : null,
+            'last_message' => $last ? ['text' => (string) $last->body, 'attachments_count' => $last->attachments->count(), 'sent_at' => $this->iso($last->created_at), 'is_mine' => $last->sender_type === $side, 'status' => $this->status($last)] : null,
             'unread_count' => $this->unread($c, $side),
             'channel' => self::channel($c->id),
         ];

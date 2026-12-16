@@ -17,6 +17,11 @@ class Message extends Model
 
     protected $casts = ['read_at' => 'datetime', 'delivered_at' => 'datetime', 'created_at' => 'datetime'];
 
+    public function attachments()
+    {
+        return $this->hasMany(MessageAttachment::class)->orderBy('id');
+    }
+
     public function conversation()
     {
         return $this->belongsTo(Conversation::class);

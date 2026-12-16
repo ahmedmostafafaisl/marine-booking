@@ -311,6 +311,8 @@ Route::middleware(['auth:sanctum', 'staff.api'])->prefix('admin')->name('api.adm
 
 Route::prefix('public')->name('api.public.')->group(function () {
     Route::get('/cities', [CityController::class, 'index'])->name('cities.index');
+    // A chat attachment through its signed, expiring link (made by the chat APIs for the two people of the conversation).
+    Route::get('/chat/attachments/{attachment}', [\App\Http\Controllers\Api\ChatAttachmentController::class, 'show'])->middleware('signed')->name('chat.attachments.show');
     // The website's content (header, sections, footer, contact, social links) and the chat paragraph, in English and Arabic.
     Route::get('/settings', [\App\Http\Controllers\Api\Public\SiteSettingController::class, 'index'])->middleware(\App\Http\Middleware\SetApiLocale::class)->name('settings.index');
     Route::get('/settings/chat', [\App\Http\Controllers\Api\Public\SiteSettingController::class, 'chat'])->middleware(\App\Http\Middleware\SetApiLocale::class)->name('settings.chat');

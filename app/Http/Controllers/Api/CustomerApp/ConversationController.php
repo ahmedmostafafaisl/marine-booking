@@ -28,7 +28,7 @@ class ConversationController extends CustomerAppController
     /** The latest activity first; one nobody has written in yet comes last. */
     public function index(PageRequest $request)
     {
-        $page = Conversation::where('customer_id', $this->customer($request)->id)->with(['provider', 'lastMessage'])
+        $page = Conversation::where('customer_id', $this->customer($request)->id)->with(['provider', 'lastMessage.attachments'])
             ->orderByRaw('last_message_at IS NULL')->orderByDesc('last_message_at')->orderByDesc('id')
             ->paginate($request->perPage(), ['*'], 'page', $request->integer('page', 1));
 
@@ -91,7 +91,7 @@ class ConversationController extends CustomerAppController
     {
         $conversation = $this->messaging->own($this->customer($request), $id);
 
-        $page = $conversation->messages()->orderByDesc('id')->paginate($request->perPage((int) config('customer_app.messages_per_page')), ['*'], 'page', $request->integer('page', 1));
+        $page = $conversation->messages()->with('attachments')->orderByDesc('id')->paginate($request->perPage((int) config('customer_app.messages_per_page')), ['*'], 'page', $request->integer('page', 1));
         $data = collect($page->items())->map(fn (Message $m) => $this->messaging->presentMessage($m))->all();
         $this->chat->markRead($conversation, Message::CUSTOMER, collect($page->items())->filter(fn (Message $m) => $m->sender_type === Message::PROVIDER && $m->read_at === null)->pluck('id')->all());
 
@@ -102,7 +102,7 @@ class ConversationController extends CustomerAppController
     {
         $conversation = $this->messaging->own($this->customer($request), $id);
 
-        $message = $this->messaging->send($conversation, $request->validated('text'));
+        $message = $this->messaging->send($conversation, $request->validated('text'), $request->attachmentFiles());
 
         return $this->created($this->messaging->presentMessage($message), 'Message sent');
     }
