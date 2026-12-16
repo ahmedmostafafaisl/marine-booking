@@ -43,6 +43,9 @@
             HTTP calls to Taqnyat's API on every run (audit CRITICAL-3).
         -->
         <env name="SMS_DRIVER" value="log"/>
+        <!-- Isolate payment gateways from local environment settings. -->
+        <env name="TABBY_ENABLED" value="false" force="true"/>
+        <env name="TAMARA_ENABLED" value="false" force="true"/>
         <!--
             OtpService only honours a fixed code in the "local"/"testing"
             environments (see config/otp.php), and the auth tests sign in
