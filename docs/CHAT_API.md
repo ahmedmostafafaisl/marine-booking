@@ -59,3 +59,16 @@ pusher.subscribe('private-chat.user.' + userId).bind('conversation.updated', ref
 Flow: send via REST → the other side gets `message.sent` → its app calls `…/delivered` (or `…/read` if the chat is open) → the sender gets `message.status`. De-duplicate by message `id` (the sender also hears its own `message.sent`).
 
 Not included: typing indicators (use Pusher client events on the conversation channel if wanted), push notifications to a phone that is offline, attachments.
+
+## Push notifications for a closed app (Firebase FCM)
+Pusher only reaches an app that is open. For a closed or background app every new message also queues **one push** to the other side (`App\Jobs\Chat\SendChatMessagePush`). Pusher is unchanged.
+
+- **Who**: the opposite side only, never the sender. A device gets the messages of the account it registered with: `POST /customer/devices` registers it as `customer`, `POST /provider/devices` as `provider` (taken from the token's ability: the request body is unchanged). Devices registered before this existed have no account and still receive everything.
+- **What**: title = the sender's name (customer name / provider business name); body = the text cut to 120 characters, or "Sent you an attachment" / "Sent you 2 attachments" (Arabic too) for a message of files only; `data` = `{type: "chat.message", conversation_id, message_id, sender, account}`: the app opens that conversation on tap.
+- **Not sent** if the message was already read before the job ran. **Once** per device: a retry (3 tries, 30 s then 120 s) only resends to devices that did not get it. A push that fails never fails the message.
+- **A queue worker must be running** (`php artisan queue:work`), as for every notification.
+- **Set up**: `.env` `FCM_DRIVER=http`, `FCM_CREDENTIALS=/path/outside/the/repo/firebase-service-account.json` (Firebase console → Project settings → Service accounts → Generate new private key; `FCM_PROJECT_ID` can be left out, the key names it). The access token is made and renewed by itself. `FCM_DRIVER=log` (the default) only writes the push to the log. A token Firebase reports as gone is deleted from `devices`.
+- **Not proven by the automated tests**: that a real Firebase project accepts it. They use a fake of Google's two endpoints. Send one message to a real device from staging first.
+
+## Cleaning up files nobody refers to
+`php artisan chat:prune-orphaned-attachments [--dry-run] [--grace=24]` removes files under `chat/` that no `message_attachments` row points to (left by a deleted conversation, or an upload that failed half way). Only files older than `--grace` hours (default 24, never less than 1) and only if no row refers to them, checked again right before each delete. `--dry-run` lists what it would remove. Rows whose file is missing are reported, never changed. Scheduled daily at 03:20.
