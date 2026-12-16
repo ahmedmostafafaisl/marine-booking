@@ -10,6 +10,7 @@ class Device extends Model
         'user_id',
         'fcm_token',
         'platform',
+        'account',
         'last_seen_at',
     ];
 

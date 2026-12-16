@@ -27,3 +27,6 @@ Schedule::command('wallet:sync')->dailyAt('00:30');
 
 // Tokens past SANCTUM_TOKEN_EXPIRATION_MINUTES are dead weight in personal_access_tokens: remove the ones that expired more than a day ago.
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+// Chat files no message points to any more (a deleted conversation keeps its files; an upload that failed half way leaves one). Older than a day only, and only if no row refers to them.
+Schedule::command('chat:prune-orphaned-attachments')->dailyAt('03:20')->withoutOverlapping();

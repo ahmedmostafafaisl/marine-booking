@@ -47,9 +47,11 @@ return [
     'fcm' => [
         'driver' => env('FCM_DRIVER', 'log'),
         'project_id' => env('FCM_PROJECT_ID'),
-        // See HttpFcmGateway's own doc comment: this must be refreshed
-        // periodically until real OAuth2 service-account token exchange
-        // is implemented (or a proper Firebase SDK package is installed).
+        // The Firebase service-account key (Project settings > Service accounts > Generate new private key): a path to the JSON file on the server, outside the repository
+        // (or the JSON itself in FCM_CREDENTIALS_JSON). With it the access token is made and renewed by itself (App\Services\Fcm\FcmAccessToken), and FCM_PROJECT_ID may be left out.
+        'credentials' => env('FCM_CREDENTIALS'),
+        'credentials_json' => env('FCM_CREDENTIALS_JSON'),
+        // Only without a key: a short-lived token that has to be renewed by hand.
         'access_token' => env('FCM_ACCESS_TOKEN'),
     ],
 ];

@@ -25,7 +25,7 @@ class ActivityModerationService
             ]);
         }
 
-        $this->verificationGate->assertVerifiedForApproval($activity->provider);
+        $this->verificationGate->assertCanPublish($activity->provider);
 
         // Approval is always the admin's. Whether it also PUBLISHES is the platform setting (config/activities.php): when off, the activity
         // waits, approved and hidden, for the provider to publish it.
@@ -75,7 +75,7 @@ class ActivityModerationService
 
         // Republishing puts the activity in front of customers again, so it needs
         // the same verified-provider check as a first approval.
-        $this->verificationGate->assertVerifiedForApproval($activity->provider);
+        $this->verificationGate->assertCanPublish($activity->provider);
 
         $activity = $this->repository->update($activity, ['status' => 'published']);
 
@@ -96,7 +96,7 @@ class ActivityModerationService
             ]);
         }
 
-        $this->verificationGate->assertVerifiedForApproval($activity->provider);
+        $this->verificationGate->assertCanPublish($activity->provider);
 
         return $this->repository->update($activity, ['status' => 'published', 'published_at' => $activity->published_at ?? now()]);
     }

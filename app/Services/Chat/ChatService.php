@@ -116,6 +116,13 @@ class ChatService
             'unread_count' => $this->unread($conversation, $other),
         ]));
 
+        // For an app that is closed: a push on the queue (a slow Firebase never slows this request, and a failure never fails the message).
+        try {
+            \App\Jobs\Chat\SendChatMessagePush::dispatch($message->id);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
         return $message;
     }
 

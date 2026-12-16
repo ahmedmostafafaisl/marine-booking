@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\Fcm\FcmGatewayInterface;
+use App\Services\Fcm\FcmAccessToken;
 use App\Services\Fcm\HttpFcmGateway;
 use App\Services\Fcm\LogFcmGateway;
 use Illuminate\Support\ServiceProvider;
@@ -19,7 +20,7 @@ class FcmServiceProvider extends ServiceProvider
             // unrecognised value (a typo such as "lgo") to the REAL FCM service.
             return match ($driver) {
                 'log' => new LogFcmGateway(),
-                'http' => new HttpFcmGateway(config('services.fcm')),
+                'http' => new HttpFcmGateway(config('services.fcm'), new FcmAccessToken(config('services.fcm'))),
                 default => throw new InvalidArgumentException(
                     "Unknown FCM driver [{$driver}]. Set FCM_DRIVER to one of: log, http."
                 ),

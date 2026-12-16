@@ -30,9 +30,13 @@ class DeviceController extends BaseApiController
             ->where('user_id', '!=', $user->id)
             ->delete();
 
+        // Which app this is, from the token it signed in with (`customer` or `provider`; staff have neither): a message for the customer account is not pushed to the provider app.
+        $token = $user->currentAccessToken();
+        $account = collect(['customer', 'provider'])->first(fn ($a) => $token && method_exists($token, 'can') && $token->can($a));
+
         $user->devices()->updateOrCreate(
             ['fcm_token' => $request->input('fcm_token')],
-            ['platform' => $request->input('platform'), 'last_seen_at' => now()]
+            ['platform' => $request->input('platform'), 'account' => $account, 'last_seen_at' => now()]
         );
 
         return $this->success(null, 'Device registered successfully.');
