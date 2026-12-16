@@ -16,6 +16,7 @@ use Tests\TestCase;
  */
 class ProviderActivityCardsTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use BuildsProviderAppScenarios;
     use RefreshDatabase;
 
@@ -276,7 +277,7 @@ class ProviderActivityCardsTest extends TestCase
 
     private function create(array $over = [])
     {
-        return $this->hit($this->a['token'], 'POST', '/api/v1/provider/activities', $over + ['category_id' => Category::first()->id, 'title' => 'Paradise Island Day Trip']);
+        return $this->hit($this->a['token'], 'POST', '/api/v1/provider/activities', $over + ['category_id' => Category::first()->id, 'city_id' => $this->activeCity()->id, 'title' => 'Paradise Island Day Trip']);
     }
 
     public function test_a_new_activity_accepts_neither_tabby_nor_tamara_until_the_provider_says_so(): void
@@ -302,7 +303,7 @@ class ProviderActivityCardsTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
         $r = $this->withHeaders(['Authorization' => "Bearer {$this->a['token']}", 'Accept' => 'application/json'])
-            ->post('/api/v1/provider/activities', ['category_id' => Category::first()->id, 'title' => 'By form', 'allowed_payment_methods' => ['tabby' => 'true', 'tamara' => 'false']])->assertCreated();
+            ->post('/api/v1/provider/activities', ['category_id' => Category::first()->id, 'city_id' => $this->activeCity()->id, 'title' => 'By form', 'allowed_payment_methods' => ['tabby' => 'true', 'tamara' => 'false']])->assertCreated();
 
         $this->assertSame(['tabby' => true, 'tamara' => false], $r->json('data.allowed_payment_methods'));
     }

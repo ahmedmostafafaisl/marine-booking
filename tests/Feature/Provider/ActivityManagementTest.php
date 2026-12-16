@@ -10,6 +10,7 @@ use Tests\TestCase;
 
 class ActivityManagementTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use RefreshDatabase;
 
     protected function authenticatedProvider(): array
@@ -34,7 +35,7 @@ class ActivityManagementTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/provider/activities', [
-                'category_id' => $category->id,
+                'category_id' => $category->id, 'city_id' => $this->activeCity()->id,
                 'title' => 'Red Sea Night Dive',
                 'max_participants' => 10,
             ]);
@@ -56,7 +57,7 @@ class ActivityManagementTest extends TestCase
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/provider/activities', [
                 'provider_id' => $otherProvider->id, // attempted spoof — must be ignored
-                'category_id' => $category->id,
+                'category_id' => $category->id, 'city_id' => $this->activeCity()->id,
                 'title' => 'Spoofed Activity',
             ]);
 
@@ -72,7 +73,7 @@ class ActivityManagementTest extends TestCase
         $category = Category::create(['name' => 'Diving', 'slug' => 'diving-' . uniqid(), 'status' => 'active']);
 
         $activity = $this->withHeader('Authorization', 'Bearer ' . $tokenA)
-            ->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'A Activity'])
+            ->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'A Activity'])
             ->json('data');
 
         // Sanctum's guard caches the resolved user on the underlying RequestGuard
@@ -94,7 +95,7 @@ class ActivityManagementTest extends TestCase
         $category = Category::create(['name' => 'Diving', 'slug' => 'diving', 'status' => 'active']);
 
         $activity = $this->withHeader('Authorization', 'Bearer ' . $token)
-            ->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'Reef Dive'])
+            ->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Reef Dive'])
             ->json('data');
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
@@ -103,7 +104,7 @@ class ActivityManagementTest extends TestCase
         $response->assertOk()->assertJsonPath('data.status', 'published');
 
         // `publish` is the route's name now; `submit-for-review` is its old one and still works.
-        $draft = $this->withHeader('Authorization', 'Bearer ' . $token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'Wreck Dive'])->json('data');
+        $draft = $this->withHeader('Authorization', 'Bearer ' . $token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Wreck Dive'])->json('data');
         $this->withHeader('Authorization', 'Bearer ' . $token)->postJson('/api/v1/provider/activities/' . $draft['uuid'] . '/publish')->assertOk()->assertJsonPath('data.status', 'published');
     }
 
@@ -113,7 +114,7 @@ class ActivityManagementTest extends TestCase
         $category = Category::create(['name' => 'Diving', 'slug' => 'diving', 'status' => 'active']);
 
         $activity = $this->withHeader('Authorization', 'Bearer ' . $token)
-            ->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'Reef Dive'])
+            ->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Reef Dive'])
             ->json('data');
 
         // A new activity is already active, and asking again is harmless; a paused one is not a draft, so it cannot be submitted this way.

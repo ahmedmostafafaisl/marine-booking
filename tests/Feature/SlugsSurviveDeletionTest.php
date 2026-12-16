@@ -18,6 +18,7 @@ use Tests\TestCase;
  */
 class SlugsSurviveDeletionTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use BuildsProviderScenarios;
     use RefreshDatabase;
 
@@ -31,7 +32,7 @@ class SlugsSurviveDeletionTest extends TestCase
     {
         [, $provider, $token] = $this->makeProvider('verified');
         $category = $this->makeCategory();
-        $payload = ['category_id' => $category->id, 'title' => 'Slug Probe Trip'];
+        $payload = ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Slug Probe Trip'];
 
         $first = $this->asProvider($token)->postJson('/api/v1/provider/activities', $payload)->assertCreated();
         $this->asProvider($token)->deleteJson('/api/v1/provider/activities/'.$first->json('data.uuid'))->assertOk();

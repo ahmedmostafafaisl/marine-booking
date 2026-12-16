@@ -19,6 +19,7 @@ use Tests\TestCase;
  */
 class ActivityOneRequestTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use BuildsProviderAppScenarios;
     use RefreshDatabase;
 
@@ -49,7 +50,7 @@ class ActivityOneRequestTest extends TestCase
 
     private function create(array $data)
     {
-        return $this->form('POST', '/api/v1/provider/activities', array_merge(['category_id' => $this->category, 'title' => 'Paradise Island Day Trip'], $data));
+        return $this->form('POST', '/api/v1/provider/activities', array_merge(['category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'Paradise Island Day Trip'], $data));
     }
 
     private function update(Activity $activity, array $data)
@@ -128,7 +129,7 @@ class ActivityOneRequestTest extends TestCase
 
     public function test_every_part_may_be_null_and_that_means_not_sent(): void
     {
-        $r = $this->sendJson('POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'title' => 'All nulls', 'description' => null, 'location' => null, 'images' => null,
+        $r = $this->sendJson('POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'All nulls', 'description' => null, 'location' => null, 'images' => null,
             'features' => null, 'options' => null, 'requirements' => null, 'inclusions' => null, 'schedule' => null, 'booking_options' => null, 'allowed_payment_methods' => null])->assertCreated();
 
         $d = $r->json('data');
@@ -138,7 +139,7 @@ class ActivityOneRequestTest extends TestCase
 
     public function test_empty_lists_are_fine_too(): void
     {
-        $this->sendJson('POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'title' => 'Empty lists', 'images' => [], 'options' => [], 'requirements' => [], 'inclusions' => [], 'schedule' => [],
+        $this->sendJson('POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'Empty lists', 'images' => [], 'options' => [], 'requirements' => [], 'inclusions' => [], 'schedule' => [],
             'booking_options' => []])->assertCreated();
     }
 

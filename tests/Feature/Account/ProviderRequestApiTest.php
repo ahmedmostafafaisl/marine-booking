@@ -23,6 +23,7 @@ use Tests\TestCase;
  */
 class ProviderRequestApiTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use BuildsProviderScenarios;
     use RefreshDatabase;
 
@@ -405,7 +406,7 @@ class ProviderRequestApiTest extends TestCase
         ) {
             $this->asAccount($token)->{$method}($url)->assertForbidden()->assertJsonPath('data.provider_request_status', 'pending');
         }
-        $this->asAccount($token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'Too early'])->assertForbidden();
+        $this->asAccount($token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Too early'])->assertForbidden();
         $this->assertSame(0, $provider->activities()->count());
     }
 
@@ -436,7 +437,7 @@ class ProviderRequestApiTest extends TestCase
             ->assertJsonPath('data.profile.business_name', 'Jeddah Divers');
 
         $providerToken = $switch->json('data.token');
-        $this->asAccount($providerToken)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'First trip'])->assertCreated();
+        $this->asAccount($providerToken)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'First trip'])->assertCreated();
 
         // And back: still a customer, with the same phone.
         $back = $this->asAccount($providerToken)->postJson('/api/v1/account/switch', ['account_type' => 'customer'])->assertOk();
@@ -449,10 +450,10 @@ class ProviderRequestApiTest extends TestCase
         [,, $token] = $this->makeProvider('pending');
         $this->submit($token)->assertCreated();
         $category = $this->makeCategory();
-        $this->asAccount($token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'Too early'])->assertForbidden();
+        $this->asAccount($token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Too early'])->assertForbidden();
 
         $this->decide(ProviderRequest::firstOrFail(), 'approve');
 
-        $this->asAccount($token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'Now allowed'])->assertCreated();
+        $this->asAccount($token)->postJson('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'Now allowed'])->assertCreated();
     }
 }

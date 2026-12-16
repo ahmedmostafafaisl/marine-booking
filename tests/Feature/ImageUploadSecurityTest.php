@@ -27,6 +27,7 @@ use Tests\TestCase;
  */
 class ImageUploadSecurityTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use BuildsProviderScenarios;
     use RefreshDatabase;
 
@@ -68,7 +69,7 @@ class ImageUploadSecurityTest extends TestCase
 
         foreach ([$this->svg(), $this->php()] as $file) {
             $this->app['auth']->forgetGuards();
-            $this->asProvider($token)->post('/api/v1/provider/activities', ['category_id' => $category->id, 'title' => 'With a bad photo', 'images' => [$file]], ['Accept' => 'application/json'])
+            $this->asProvider($token)->post('/api/v1/provider/activities', ['category_id' => $category->id, 'city_id' => $this->activeCity()->id, 'title' => 'With a bad photo', 'images' => [$file]], ['Accept' => 'application/json'])
                 ->assertStatus(422)->assertJsonValidationErrors(['images.0']);
         }
 

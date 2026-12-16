@@ -11,6 +11,7 @@ use Tests\TestCase;
 
 class ActivityCombinedBookingOptionsTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use RefreshDatabase;
 
     protected function makeProviderToken(): array
@@ -29,7 +30,7 @@ class ActivityCombinedBookingOptionsTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/provider/activities', [
-                'category_id' => $category->id,
+                'category_id' => $category->id, 'city_id' => $this->activeCity()->id,
                 'title' => 'Combined Test Activity',
                 'booking_options' => [
                     [
@@ -59,7 +60,7 @@ class ActivityCombinedBookingOptionsTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/provider/activities', [
-                'category_id' => $category->id,
+                'category_id' => $category->id, 'city_id' => $this->activeCity()->id,
                 'title' => 'Combined Test Activity',
                 'booking_options' => [
                     ['name' => 'Private Yacht', 'booking_model' => 'per_hour'],
@@ -75,7 +76,7 @@ class ActivityCombinedBookingOptionsTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/provider/activities', [
-                'category_id' => $category->id,
+                'category_id' => $category->id, 'city_id' => $this->activeCity()->id,
                 'title' => 'Combined Test Activity',
                 'booking_options' => [
                     [
@@ -101,7 +102,7 @@ class ActivityCombinedBookingOptionsTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/provider/activities', [
-                'category_id' => $category->id,
+                'category_id' => $category->id, 'city_id' => $this->activeCity()->id,
                 'title' => 'Combined Test Activity',
                 'schedule' => [
                     ['day_of_week' => 'saturday', 'start_time' => '09:00', 'end_time' => '13:00'],

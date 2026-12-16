@@ -15,6 +15,7 @@ use Tests\TestCase;
  */
 class ActivityDefaultStatusTest extends TestCase
 {
+    use \Tests\Concerns\BuildsActivityPayloads;
     use BuildsProviderAppScenarios;
     use RefreshDatabase;
 
@@ -33,7 +34,7 @@ class ActivityDefaultStatusTest extends TestCase
 
     private function create(array $data = [], ?string $token = null)
     {
-        return $this->hit($token ?? $this->a['token'], 'POST', '/api/v1/provider/activities', array_merge(['category_id' => $this->category, 'title' => 'Paradise Island Day Trip'], $data));
+        return $this->hit($token ?? $this->a['token'], 'POST', '/api/v1/provider/activities', array_merge(['category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'Paradise Island Day Trip'], $data));
     }
 
     private function publicShows(string $slug): int
@@ -48,7 +49,8 @@ class ActivityDefaultStatusTest extends TestCase
 
     public function test_a_new_activity_is_active_and_live_at_once(): void
     {
-        $r = $this->create()->assertCreated();
+        // With a bookable option nothing is wrong, so nothing more is said (without one the answer adds why customers cannot book it yet: see the next test).
+        $r = $this->create(['schedule' => [['day_of_week' => 'saturday', 'start_time' => '09:00', 'end_time' => '13:00']], 'booking_options' => [['name' => 'Standard', 'booking_model' => 'per_person', 'is_default' => true, 'pricing_rules' => [['participant_type' => 'adult', 'price' => 450]]]]])->assertCreated();
 
         $this->assertSame('published', $r->json('data.status'));
         $this->assertSame('Activity created successfully.', $r->json('message'), 'Nothing is wrong, so nothing more is said');
@@ -69,7 +71,8 @@ class ActivityDefaultStatusTest extends TestCase
         $r = $this->create(['status' => 'draft'])->assertCreated();
 
         $this->assertSame('draft', $r->json('data.status'));
-        $this->assertSame('Activity created successfully.', $r->json('message'));
+        $this->assertStringStartsWith('Activity created successfully.', $r->json('message'));
+        $this->assertStringContainsString('Customers cannot see it yet', $r->json('message'), 'the answer says why: it is a draft');
         $activity = Activity::where('uuid', $r->json('data.uuid'))->firstOrFail();
         $this->assertNull($activity->published_at);
         $this->assertSame(404, $this->publicShows($activity->slug), 'A draft is not shown to customers');
@@ -90,7 +93,7 @@ class ActivityDefaultStatusTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $r = $this->withHeaders(['Authorization' => "Bearer {$this->a['token']}", 'Accept' => 'application/json'])->post('/api/v1/provider/activities', [
-            'category_id' => $this->category, 'title' => 'All at once', 'images' => [$png('a.png'), $png('b.png')],
+            'category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'All at once', 'images' => [$png('a.png'), $png('b.png')],
             'booking_options' => [['name' => 'Standard', 'booking_model' => 'per_person', 'is_default' => true, 'pricing_rules' => [['participant_type' => 'adult', 'price' => 450]]]],
         ])->assertCreated();
 
@@ -180,7 +183,8 @@ class ActivityDefaultStatusTest extends TestCase
         $publish = $this->hit($this->a['token'], 'POST', "/api/v1/provider/activities/{$uuid}/publish")->assertOk();
         $alias = $this->hit($this->a['token'], 'POST', "/api/v1/provider/activities/{$uuid}/submit-for-review")->assertOk();
 
-        $this->assertSame(['published', 'published', 'Activity published.'], [$publish->json('data.status'), $alias->json('data.status'), $publish->json('message')]);
+        $this->assertSame(['published', 'published'], [$publish->json('data.status'), $alias->json('data.status')]);
+        $this->assertStringStartsWith('Activity published.', $publish->json('message'));
         $this->assertEquals($publishedAt, Activity::where('uuid', $uuid)->value('published_at'), 'Asking again changes nothing');
     }
 
@@ -210,8 +214,8 @@ class ActivityDefaultStatusTest extends TestCase
     {
         [$customer] = $this->makeCustomer();
 
-        $this->hit($this->tokenFor($customer, 'customer'), 'POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'title' => 'Nope'])->assertForbidden();
-        $this->hit(null, 'POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'title' => 'Nope'])->assertUnauthorized();
+        $this->hit($this->tokenFor($customer, 'customer'), 'POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'Nope'])->assertForbidden();
+        $this->hit(null, 'POST', '/api/v1/provider/activities', ['category_id' => $this->category, 'city_id' => $this->activeCity()->id, 'title' => 'Nope'])->assertUnauthorized();
         $this->assertSame(0, Activity::where('title', 'Nope')->count());
     }
 }

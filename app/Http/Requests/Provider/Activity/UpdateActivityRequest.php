@@ -29,7 +29,8 @@ class UpdateActivityRequest extends FormRequest
     {
         $rules = [
             'category_id' => ['sometimes', 'integer', Rule::exists('categories', 'id')->where('status', 'active')],
-            'city_id' => ['required', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
+            // An edit is partial like every other field here: left out = left alone (older activities have no city). Sent = must be an active city, never null.
+            'city_id' => ['sometimes', 'required', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
             'title' => ['sometimes', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'location' => ['sometimes', 'nullable', 'string', 'max:255'],
