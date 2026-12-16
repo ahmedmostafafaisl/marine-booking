@@ -18,7 +18,7 @@ class BulkDeviceSeeder extends BulkSeeder
         $have = array_flip(DB::table('devices')->distinct()->pluck('user_id')->all());
         $users = DB::table('users')->where('status', 'active')->whereNull('deleted_at')
             ->where(fn ($q) => $q->where('phone', 'like', self::CUSTOMER_PHONE_PREFIX.'%')->orWhere('phone', 'like', self::PROVIDER_PHONE_PREFIX.'%'))
-            ->orderBy('id')->get(['id', 'created_at']);
+            ->orderBy('id')->get(['id', 'phone', 'created_at']);
 
         $this->insert('devices', (function () use ($users, $have) {
             foreach ($users as $user) {
@@ -34,6 +34,8 @@ class BulkDeviceSeeder extends BulkSeeder
                         // 152 characters, like a real FCM registration token, and unique by construction.
                         'fcm_token' => substr(hash('sha256', "device-{$user->id}-{$n}").hash('sha256', "token-{$user->id}-{$n}").hash('sha256', "bulk-{$user->id}-{$n}"), 0, 152),
                         'platform' => $this->weighted(['android' => 55, 'ios' => 40, 'web' => 5]),
+                        // The app it belongs to: the one its owner's account is in.
+                        'account' => str_starts_with((string) $user->phone, self::PROVIDER_PHONE_PREFIX) ? 'provider' : 'customer',
                         'last_seen_at' => $this->ts($seen),
                         'created_at' => $user->created_at,
                         'updated_at' => $this->ts($seen),

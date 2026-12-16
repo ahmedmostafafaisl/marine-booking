@@ -26,7 +26,7 @@ class BulkSeedersBehaviourTest extends TestCase
     private const TABLES = ['users', 'customers', 'providers', 'provider_requests', 'provider_profile_changes', 'wallet_entries', 'withdrawals', 'coupons', 'coupon_redemptions', 'review_replies', 'activity_views', 'cities', 'conversations', 'messages', 'support_tickets', 'verification_document_types', 'provider_document_events', 'provider_documents', 'admins', 'categories', 'feature_definitions', 'activities', 'activity_images',
         'activity_feature_values', 'activity_requirements', 'activity_inclusions', 'activity_options', 'activity_schedule_periods', 'activity_availability_overrides',
         'activity_booking_options', 'activity_pricing_rules', 'reservations', 'reservation_capacity_locks', 'payments', 'payment_events', 'reviews', 'favorites', 'devices', 'otps',
-        'notifications', 'broadcasts', 'model_has_roles'];
+        'notifications', 'broadcasts', 'model_has_roles', 'site_settings', 'message_attachments'];
 
     protected function setUp(): void
     {
@@ -107,7 +107,7 @@ class BulkSeedersBehaviourTest extends TestCase
         $this->baseData();
 
         // Only the seeders with no prerequisite of their own can run on an otherwise empty database.
-        $independent = [\Database\Seeders\Bulk\BulkCategorySeeder::class, \Database\Seeders\Bulk\BulkUserSeeder::class, \Database\Seeders\Bulk\BulkVerificationDocumentTypeSeeder::class];
+        $independent = [\Database\Seeders\Bulk\BulkCategorySeeder::class, \Database\Seeders\Bulk\BulkUserSeeder::class, \Database\Seeders\Bulk\BulkVerificationDocumentTypeSeeder::class, \Database\Seeders\Bulk\BulkSiteSettingSeeder::class];
 
         foreach (array_diff(BulkDatabaseSeeder::SEEDERS, $independent) as $seeder) {
             try {
