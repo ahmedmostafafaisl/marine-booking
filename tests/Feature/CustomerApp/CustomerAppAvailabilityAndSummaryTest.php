@@ -169,7 +169,7 @@ class CustomerAppAvailabilityAndSummaryTest extends TestCase
 
         $r = $this->summary(['guests' => 2, 'coupon_code' => 'SUMMER20'])->assertOk();
 
-        $this->assertSame(['currency', 'booking_type', 'reservation_type', 'booking_option', 'slot', 'details', 'lines', 'unit_price', 'guests', 'subtotal', 'discount', 'service_fee', 'vat', 'total', 'coupon'], array_keys($r->json('data')));
+        $this->assertSame(['currency', 'booking_type', 'reservation_type', 'booking_option', 'slot', 'details', 'lines', 'unit_price', 'guests', 'subtotal', 'discount', 'service_fee_percent', 'service_fee', 'vat', 'total', 'coupon'], array_keys($r->json('data')));
         $this->assertEqualsWithDelta([450, 2, 900, 180, 27, 112.05, 859.05], [$r->json('data.unit_price'), $r->json('data.guests'), $r->json('data.subtotal'), $r->json('data.discount'), $r->json('data.service_fee'), $r->json('data.vat'), $r->json('data.total')], 0.001);
         $this->assertSame(['code' => 'SUMMER20', 'is_valid' => true, 'message' => '20% discount applied'], $r->json('data.coupon'));
         $this->assertSame('SAR', $r->json('data.currency'));
@@ -327,5 +327,16 @@ class CustomerAppAvailabilityAndSummaryTest extends TestCase
 
         // 3 x 1,500 = 4,500; coupon 7.77% = 349.65; fee 0.01% of 4,500 = 0.45; VAT 15% of (4,500 - 349.65 + 0.45) = 622.62; total 4,773.42.
         $this->assertEquals([4500, 349.65, 0.45, 622.62, 4773.42], [$d['subtotal'], $d['discount'], $d['service_fee'], $d['vat'], $d['total']]);
+    }
+
+    public function test_the_summary_says_the_service_fee_percent_in_force_and_follows_the_dashboard_value(): void
+    {
+        config(['customer_app.service_fee_percent' => 0]);
+        $this->assertEquals(0, $this->summary(['guests' => 1])->json('data.service_fee_percent'));
+
+        // 0.01% of 1,500 = 0.15.
+        app(\App\Services\PlatformFees::class)->saveServiceFeePercent('0.01');
+        $d = $this->summary(['guests' => 1])->assertOk()->json('data');
+        $this->assertEquals([0.01, 0.15, 1500.15], [$d['service_fee_percent'], $d['service_fee'], $d['total']]);
     }
 }

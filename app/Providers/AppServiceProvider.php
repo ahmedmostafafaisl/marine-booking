@@ -40,7 +40,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // JSON writes a float with the shortest text that reads back as the same number (0.09, 900.09). A server whose php.ini has a high
+        // `serialize_precision` would print the float's binary digits instead (0.0899999999999999966...), so the API sets it itself.
+        ini_set('serialize_precision', '-1');
     }
 
     /**

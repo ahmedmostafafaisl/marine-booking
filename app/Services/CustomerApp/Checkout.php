@@ -337,6 +337,7 @@ class Checkout
             'guests' => $places,
             'subtotal' => $subtotal,
             'discount' => round((float) $discount, 2),
+            'service_fee_percent' => CheckoutTotals::serviceFeePercent(),
             'service_fee' => $totals['service_fee'],
             'vat' => $totals['vat'],
             'total' => $totals['total'],

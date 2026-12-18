@@ -872,6 +872,13 @@ return [
             'contact' => 'Contact info',
             'social' => 'Social links',
             'chat' => 'Chat',
+            'fees' => 'Fees',
+        ],
+        'fees' => [
+            'intro' => 'What the customer pays on top of the activity price. It applies to new booking summaries and new bookings; bookings already made keep the fee they were made with.',
+            'service_fee_percent' => 'Customer service fee (% of the activity price, before any coupon)',
+            'hint' => 'Up to four decimals, from 0 to 100 (0.01 means one hundredth of a percent). Leave empty to use the value of CUSTOMER_SERVICE_FEE_PERCENT in the .env file (now :env).',
+            'in_force' => 'In force now: :percent%. On a price of 1,000 the fee is :example.',
         ],
         'group_intro' => [
             'header' => 'The brand name and logo, the menu labels, the button at the top and the language switcher.',

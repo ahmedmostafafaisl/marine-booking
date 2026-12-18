@@ -180,6 +180,9 @@ Route::prefix('admin')->name('admin.')->middleware('locale')->group(function () 
         Route::post('/reviews/{review}/unhide', [ReviewController::class, 'unhide'])->name('reviews.unhide');
 
         // The website's content (header, sections, footer, contact, social links, chat paragraph) and the roles and their permissions (only a super admin changes them).
+        // The customer service fee percent. Declared before /settings/{group}, which would take "fees" for a group.
+        Route::get('/settings/fees', [\App\Http\Controllers\Web\Admin\FeeSettingController::class, 'edit'])->name('fees.edit');
+        Route::put('/settings/fees', [\App\Http\Controllers\Web\Admin\FeeSettingController::class, 'update'])->name('fees.update');
         Route::get('/settings', [\App\Http\Controllers\Web\Admin\SiteSettingController::class, 'index'])->name('settings.index');
         Route::get('/settings/{group}', [\App\Http\Controllers\Web\Admin\SiteSettingController::class, 'show'])->name('settings.show');
         Route::put('/settings/{group}', [\App\Http\Controllers\Web\Admin\SiteSettingController::class, 'update'])->name('settings.update');

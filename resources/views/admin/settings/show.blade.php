@@ -6,12 +6,7 @@
 @section('content')
     @php $canEdit = auth()->user()->can('settings.update'); @endphp
 
-    <div class="flex flex-wrap gap-2 mb-5">
-        @foreach ($groups as $g)
-            <a href="{{ route('admin.settings.show', $g) }}"
-                class="px-3 py-1.5 rounded-lg text-sm border {{ $g === $group ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400' }}">{{ __('admin.settings.groups.' . $g) }}</a>
-        @endforeach
-    </div>
+    @include('admin.settings._tabs', ['groups' => $groups, 'active' => $group])
 
     <p class="text-sm text-slate-500 max-w-3xl mb-4">{{ __('admin.settings.group_intro.' . $group) }}</p>
 

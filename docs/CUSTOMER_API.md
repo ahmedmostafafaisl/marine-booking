@@ -72,7 +72,7 @@ Sign-in, one-time codes and the payment webhook are not part of the 34: they are
 
 ## 3. Rules
 
-**Amounts.** Every price and total of `POST /bookings/summary` (`unit_price`, `subtotal`, `discount`, `service_fee`, `vat`, `total`, and each line's `unit_price` and `total`) is rounded to two decimals; the booking uses the same formula.
+**Amounts.** Every price and total of `POST /bookings/summary` (`unit_price`, `subtotal`, `discount`, `service_fee`, `vat`, `total`, and each line's `unit_price` and `total`) is rounded to two decimals; the booking uses the same formula. The answer also says `service_fee_percent`, the percent in force. It is set in the dashboard (Settings > Fees, super admin); while none is set, `CUSTOMER_SERVICE_FEE_PERCENT` is used. A change applies to new summaries and bookings only.
 
 ### Which activities a customer sees
 An activity is **visible** when it is published, not suspended by an admin, and **bookable**: it has a default booking option with a price. The default option is the active one the provider marked default (else the first), **of any booking model**: the same rule the provider app uses. (The customer app used to show per-person activities only; an activity with only per-unit, per-hour, per-day, per-trip, per-group, fixed or package options is now listed and bookable, and priced as its option says.) A rule of the wrong kind for its option (an adult price on a per-unit option, say) is not a price, so such an activity stays hidden. Home, search, details, availability, favourites, similar activities and conversations answer only for visible activities.
