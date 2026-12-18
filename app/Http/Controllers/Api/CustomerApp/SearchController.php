@@ -26,7 +26,7 @@ class SearchController extends CustomerAppController
 
         return $this->ok([
             'cities' => City::where('is_active', true)->whereIn('id', $cityIds)->orderBy('sort_order')->orderBy('id')->get()->map(fn (City $c) => ['id' => $c->id, 'name' => $c->name()])->all(),
-            'categories' => Category::where('status', 'active')->whereIn('id', $categoryIds)->orderBy('sort_order')->orderBy('id')->get()->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name])->all(),
+            'categories' => Category::where('status', 'active')->whereIn('id', $categoryIds)->orderBy('sort_order')->orderBy('id')->get()->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->localized('name')])->all(),
             'min_price' => $range->isEmpty() ? 0 : (float) $range->min(),
             'max_price' => $range->isEmpty() ? 0 : (float) $range->max(),
             'sorts' => ActivityCatalog::SORTS,

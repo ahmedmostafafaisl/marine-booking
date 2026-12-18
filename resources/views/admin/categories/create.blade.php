@@ -16,17 +16,9 @@
             class="bg-white rounded-xl border border-slate-200 p-6 space-y-4 text-sm">
             @csrf
 
-            <div>
-                <label class="block font-medium mb-1 text-slate-700">{{ __('admin.categories.name') }}</label>
-                <input type="text" name="name" value="{{ old('name') }}" required
-                    class="w-full border border-slate-200 rounded-lg px-3 py-2">
-            </div>
+            @include('admin.partials.bilingual', ['field' => 'name', 'label' => __('admin.categories.name'), 'model' => null])
 
-            <div>
-                <label class="block font-medium mb-1 text-slate-700">{{ __('admin.categories.description') }}</label>
-                <textarea name="description" rows="3"
-                    class="w-full border border-slate-200 rounded-lg px-3 py-2">{{ old('description') }}</textarea>
-            </div>
+            @include('admin.partials.bilingual', ['field' => 'description', 'label' => __('admin.categories.description'), 'model' => null, 'type' => 'textarea', 'needsOne' => false])
 
             <div>
                 <label class="block font-medium mb-1 text-slate-700">{{ __('admin.categories.image') }}</label>

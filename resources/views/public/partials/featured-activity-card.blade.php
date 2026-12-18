@@ -3,7 +3,7 @@
     <div class="aspect-[4/3] bg-slate-100 flex items-center justify-center text-slate-300 text-xs relative">
         @if ($activity->images->isNotEmpty())
             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($activity->images->first()->path) }}"
-                alt="{{ $activity->title }}" class="w-full h-full object-cover">
+                alt="{{ $activity->localized('title') }}" class="w-full h-full object-cover">
         @else
             {{ __('public.activity.no_image') }}
         @endif
@@ -17,8 +17,8 @@
     </div>
 
     <div class="p-5">
-        <p class="text-xs text-[var(--brand-accent)] font-medium mb-1">{{ $activity->category->name ?? '' }}</p>
-        <p class="font-semibold text-slate-800 mb-2 text-lg">{{ $activity->title }}</p>
+        <p class="text-xs text-[var(--brand-accent)] font-medium mb-1">{{ $activity->category?->localized('name') ?? '' }}</p>
+        <p class="font-semibold text-slate-800 mb-2 text-lg">{{ $activity->localized('title') }}</p>
 
         <div class="flex items-center gap-3 text-xs text-slate-500 mb-4">
             @if ($activity->duration_minutes)

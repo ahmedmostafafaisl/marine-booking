@@ -51,7 +51,7 @@
                 @foreach ($activities as $activity)
                     <tr class="border-b border-slate-50">
                         <td class="py-2.5 px-4">
-                            {{ $activity->title }}
+                            {{ $activity->localized('title') }}
                             @if ($activity->trashed())
                                 <x-admin.status-badge variant="neutral" :label="__('admin.accounts.deleted')" />
                             @endif
@@ -62,7 +62,7 @@
                                 <x-admin.status-badge variant="warning" :label="__('admin.providers.statuses.' . $activity->provider->verification_status)" />
                             @endunless
                         </td>
-                        <td class="py-2.5 px-4 text-slate-500">{{ $activity->category->name }}</td>
+                        <td class="py-2.5 px-4 text-slate-500">{{ $activity->category->localized('name') }}</td>
                         <td class="py-2.5 px-4">
                             @php
                                 $shown = $activity->isSuspended() ? 'suspended' : $activity->status;

@@ -77,8 +77,8 @@ class PriceOptions
 
         return [
             'id' => $option->id,
-            'name' => $option->name,
-            'description' => $option->description,
+            'name' => $option->localized('name'),
+            'description' => $option->localized('description'),
             'reservation_type' => ReservationType::of($model),
             'booking_model' => $model->value,
             'price_unit' => ReservationType::priceUnit($model, $option->min_duration_minutes),

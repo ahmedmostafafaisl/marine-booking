@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
-@section('title', $activity->title)
-@section('page_title', $activity->title)
+@section('title', $activity->localized('title'))
+@section('page_title', $activity->localized('title'))
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -93,7 +93,7 @@
                         <div class="border border-slate-100 rounded-lg p-4">
                             <div class="flex items-center justify-between mb-2">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-medium text-slate-800">{{ $option->name }}</span>
+                                    <span class="font-medium text-slate-800">{{ $option->localized('name') }}</span>
                                     <span class="text-xs text-slate-400">({{ $option->booking_model->value }})</span>
                                     @if ($option->is_default)
                                         <x-admin.status-badge variant="info" :label="__('admin.activities.default')" />
@@ -104,8 +104,8 @@
                                     :label="__('admin.activities.'.($option->is_active ? 'active' : 'inactive'))" />
                             </div>
 
-                            @if ($option->description)
-                                <p class="text-xs text-slate-400 mb-2">{{ $option->description }}</p>
+                            @if ($option->localized('description'))
+                                <p class="text-xs text-slate-400 mb-2">{{ $option->localized('description') }}</p>
                             @endif
 
                             <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400 mb-3">
@@ -166,7 +166,7 @@
         <h2 class="text-sm font-semibold text-slate-800 mb-4">{{ __('admin.activities.details_title') }}</h2>
         <dl class="text-sm space-y-2">
             <div><dt class="text-slate-400">{{ __('admin.activities.provider') }}</dt><dd>{{ $activity->provider->business_name }}</dd></div>
-            <div><dt class="text-slate-400">{{ __('admin.activities.category') }}</dt><dd>{{ $activity->category->name }}</dd></div>
+            <div><dt class="text-slate-400">{{ __('admin.activities.category') }}</dt><dd>{{ $activity->category->localized('name') }}</dd></div>
             <div><dt class="text-slate-400">{{ __('admin.activities.status') }}</dt><dd>{{ __('admin.activities.statuses.'.$activity->status) }}</dd></div>
                 </dl>
 

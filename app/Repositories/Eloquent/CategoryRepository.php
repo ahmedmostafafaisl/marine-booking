@@ -51,7 +51,8 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
         }
 
         if (! empty($filters['search'])) {
-            $query->where('name', 'like', '%'.$filters['search'].'%');
+            $term = '%'.$filters['search'].'%';
+            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('name_ar', 'like', $term));
         }
 
         return $query->orderBy('sort_order')->paginate($perPage)->withQueryString();

@@ -24,12 +24,15 @@ class ActivityResource extends JsonResource
             'id' => $this->id,
             'uuid' => $this->uuid,
             'title' => $this->title,
+            'title_ar' => $this->title_ar,
             'slug' => $this->slug,
             'description' => $this->description,
+            'description_ar' => $this->description_ar,
             'category' => [
                 'id' => $this->category->id,
                 'uuid' => $this->category->uuid,
                 'name' => $this->category->name,
+                'name_ar' => $this->category->name_ar,
             ],
             // An activity made through the API has no city until one is set: null, not a crash.
             'city' => $this->city ? [

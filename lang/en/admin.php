@@ -109,6 +109,12 @@ return [
         'suspended' => 'Suspended',
     ],
 
+    'bilingual' => [
+        'en' => 'English',
+        'ar' => 'Arabic',
+        'hint' => 'Fill in English, Arabic, or both. At least one is required.',
+    ],
+
     'categories' => [
         'title' => 'Categories',
         'add' => '+ Add Category',
@@ -141,6 +147,7 @@ return [
         'type' => 'Type',
         'options' => 'Options',
         'options_hint' => 'One per line, formatted as key|Label (only used for Select / Multi-select types).',
+        'options_ar_hint' => 'Arabic labels, one per line, as key|التسمية. Use the same keys as the English list; a key with no Arabic line shows its English label.',
         'required' => 'Required',
         'sort_order' => 'Sort Order',
         'status' => 'Status',

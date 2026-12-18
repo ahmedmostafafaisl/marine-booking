@@ -19,7 +19,7 @@
                 <select name="category_id" class="rounded-lg px-4 py-3 text-slate-600 text-sm md:w-48">
                     <option value="">{{ __('public.activities.all_categories') }}</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        <option value="{{ $category->id }}">{{ $category->localized('name') }}</option>
                     @endforeach
                 </select>
 
@@ -52,7 +52,7 @@
                 <a href="{{ route('public.categories.show', $category) }}"
                     class="bg-white rounded-xl border border-slate-200 p-5 text-center hover:border-[var(--brand-accent)] hover:shadow-md transition">
                     <span class="text-3xl block mb-2">{{ $icon }}</span>
-                    <p class="font-medium text-slate-800 text-sm">{{ $category->name }}</p>
+                    <p class="font-medium text-slate-800 text-sm">{{ $category->localized('name') }}</p>
                 </a>
             @empty
                 <p class="text-slate-400 col-span-full text-center">{{ __('public.home.no_categories') }}</p>

@@ -23,8 +23,10 @@ class ActivityOptionService
 
             foreach (array_values($items) as $index => $item) {
                 $created->push($activity->options()->create([
-                    'name' => $item['name'],
+                    'name' => $item['name'] ?? null,
+                    'name_ar' => $item['name_ar'] ?? null,
                     'description' => $item['description'] ?? null,
+                    'description_ar' => $item['description_ar'] ?? null,
                     'extra_price' => $item['extra_price'] ?? 0,
                     'is_required' => $item['is_required'] ?? false,
                     'max_quantity' => $item['max_quantity'] ?? null,

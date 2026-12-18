@@ -15,7 +15,7 @@
                 <option value="">{{ __('public.activities.all_categories') }}</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected(($filters['category_id'] ?? null) == $category->id)>
-                        {{ $category->name }}
+                        {{ $category->localized('name') }}
                     </option>
                 @endforeach
             </select>

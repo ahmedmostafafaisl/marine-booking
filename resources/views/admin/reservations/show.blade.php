@@ -12,11 +12,11 @@
                 <dl class="text-sm space-y-2">
                     <div>
                         <dt class="text-slate-400">{{ __('admin.reservations.activity') }}</dt>
-                        <dd>{{ $reservation->activity->title }}</dd>
+                        <dd>{{ $reservation->activity->localized('title') }}</dd>
                     </div>
                     <div>
                         <dt class="text-slate-400">{{ __('admin.reservations.booking_option') }}</dt>
-                        <dd>{{ $reservation->bookingOption->name }}
+                        <dd>{{ $reservation->bookingOption->localized('name') }}
                             ({{ $reservation->bookingOption->booking_model->value }})</dd>
                     </div>
                     @if ($reservation->schedulePeriod)

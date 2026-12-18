@@ -7,7 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActivityRequirement extends Model
 {
-    use HasUuid;
+    use HasUuid, \App\Traits\HasArabicTranslations;
+
+    /** English fields that also have an `_ar` column (see HasArabicTranslations). */
+    protected array $translatable = ['text'];
+
+    /** Of those, the ones whose English column is NOT NULL. */
+    protected array $requiredTranslatable = ['text'];
 
     protected $attributes = [
         'is_mandatory' => true,
@@ -15,6 +21,7 @@ class ActivityRequirement extends Model
     ];
 
     protected $fillable = [
+        'text_ar',
         'activity_id',
         'text',
         'is_mandatory',

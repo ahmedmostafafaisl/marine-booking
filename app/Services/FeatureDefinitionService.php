@@ -15,10 +15,7 @@ class FeatureDefinitionService
     {
         $this->assertKeyIsUnique($data['key'], $data['category_id']);
 
-        if (! empty($data['options_raw'])) {
-            $data['options'] = $this->parseOptions($data['options_raw']);
-        }
-        unset($data['options_raw']);
+        $this->applyOptions($data, true);
 
         return $this->repository->create($data);
     }
@@ -31,10 +28,7 @@ class FeatureDefinitionService
             $this->assertKeyIsUnique($data['key'], $targetCategoryId, $definition->id);
         }
 
-        if (array_key_exists('options_raw', $data)) {
-            $data['options'] = $data['options_raw'] ? $this->parseOptions($data['options_raw']) : null;
-            unset($data['options_raw']);
-        }
+        $this->applyOptions($data, false);
 
         return $this->repository->update($definition, $data);
     }
@@ -55,6 +49,31 @@ class FeatureDefinitionService
                 'key' => ["The key '{$key}' is already used in this category."],
             ]);
         }
+    }
+
+    /**
+     * Turns the two textareas ("key|Label" lines, English and Arabic) into `options` and `options_ar`.
+     * The English list defines the keys; an Arabic line is matched to it by key. With only an Arabic list,
+     * the keys come from it and the English labels stay empty (the display falls back to the Arabic one).
+     */
+    protected function applyOptions(array &$data, bool $creating): void
+    {
+        $hasEn = array_key_exists('options_raw', $data);
+        $hasAr = array_key_exists('options_ar_raw', $data);
+        $en = $hasEn && filled($data['options_raw']) ? $this->parseOptions($data['options_raw']) : null;
+        $ar = $hasAr && filled($data['options_ar_raw']) ? $this->parseOptions($data['options_ar_raw']) : null;
+
+        if ($en === null && $ar !== null) {
+            $en = array_map(fn ($o) => ['key' => $o['key'], 'label' => ''], $ar);
+        }
+
+        if ($hasEn || $hasAr) {
+            if (! ($creating && $en === null)) {
+                $data['options'] = $en;
+            }
+            $data['options_ar'] = $ar;
+        }
+        unset($data['options_raw'], $data['options_ar_raw']);
     }
 
     /**

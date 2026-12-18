@@ -34,7 +34,7 @@
                                 <div class="w-10 h-10 rounded-lg bg-slate-100"></div>
                             @endif
                         </td>
-                        <td class="py-2.5 px-4">{{ $category->name }}</td>
+                        <td class="py-2.5 px-4">{{ $category->localized('name') }}@if (filled($category->name) && filled($category->name_ar))<span class="block text-xs text-slate-400" dir="{{ app()->getLocale() === 'ar' ? 'ltr' : 'rtl' }}">{{ app()->getLocale() === 'ar' ? $category->name : $category->name_ar }}</span>@endif</td>
                         <td class="py-2.5 px-4">
                             <span @class([
                                 'inline-flex px-3 py-1 rounded-full text-xs border',

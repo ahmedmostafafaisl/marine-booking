@@ -61,7 +61,7 @@
                     @forelse ($recentReservations as $reservation)
                         <tr class="border-b border-slate-50">
                             <td class="py-2.5"><x-admin.account-name :user="$reservation->customer->user" /></td>
-                            <td class="py-2.5 text-slate-500">{{ $reservation->activity->title }}</td>
+                            <td class="py-2.5 text-slate-500">{{ $reservation->activity->localized('title') }}</td>
                             <td class="py-2.5">
                                 @php
                                     $variant = match ($reservation->status->value) {

@@ -140,6 +140,8 @@ class ActivityController extends Controller
             'definitions' => $this->definitions->forCategory($activity->category_id),
             'featureValues' => $activity->featureValues()->with('featureDefinition')->get()
                 ->mapWithKeys(fn ($value) => [$value->featureDefinition->key => $value->value])->all(),
+            'featureValuesAr' => $activity->featureValues()->with('featureDefinition')->get()
+                ->mapWithKeys(fn ($value) => [$value->featureDefinition->key => $value->value_text_ar])->all(),
         ]);
     }
 
@@ -156,7 +158,7 @@ class ActivityController extends Controller
     {
         $this->authorize('adminUpdate', $activity);
 
-        $this->features->sync($activity, $request->payload());
+        $this->features->sync($activity, $request->payload(), $request->payloadAr());
 
         return $this->backToEdit($activity, 'features', 'features_saved');
     }

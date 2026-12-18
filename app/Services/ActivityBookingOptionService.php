@@ -16,7 +16,7 @@ class ActivityBookingOptionService
     {
         return DB::transaction(function () use ($activity, $data) {
             $data['activity_id'] = $activity->id;
-            $data['slug'] = $this->generateUniqueSlug($activity->id, $data['name']);
+            $data['slug'] = $this->generateUniqueSlug($activity->id, ActivityBookingOption::slugFrom($data['name'] ?? null, $data['name_ar'] ?? null, 'option'));
 
             if (! empty($data['is_default'])) {
                 $this->repository->demoteExistingDefaults($activity->id);
@@ -29,8 +29,8 @@ class ActivityBookingOptionService
     public function update(ActivityBookingOption $option, array $data): ActivityBookingOption
     {
         return DB::transaction(function () use ($option, $data) {
-            if (isset($data['name']) && $data['name'] !== $option->name) {
-                $data['slug'] = $this->generateUniqueSlug($option->activity_id, $data['name'], $option->id);
+            if (filled($data['name'] ?? null) && $data['name'] !== $option->name) {
+                $data['slug'] = $this->generateUniqueSlug($option->activity_id, ActivityBookingOption::slugFrom($data['name'], null, 'option'), $option->id);
             }
 
             if (! empty($data['is_default'])) {
@@ -46,9 +46,9 @@ class ActivityBookingOptionService
         $this->repository->delete($option);
     }
 
-    protected function generateUniqueSlug(int $activityId, string $name, ?int $ignoreId = null): string
+    /** @param  string  $base  a slug already (ActivityBookingOption::slugFrom), made unique here */
+    protected function generateUniqueSlug(int $activityId, string $base, ?int $ignoreId = null): string
     {
-        $base = Str::slug($name);
         $slug = $base;
         $suffix = 1;
 

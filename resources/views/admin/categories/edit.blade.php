@@ -21,17 +21,9 @@
                 <img src="{{ Storage::disk('public')->url($category->image) }}" class="w-16 h-16 rounded-lg object-cover">
             @endif
 
-            <div>
-                <label class="block font-medium mb-1 text-slate-700">{{ __('admin.categories.name') }}</label>
-                <input type="text" name="name" value="{{ old('name', $category->name) }}" required
-                    class="w-full border border-slate-200 rounded-lg px-3 py-2">
-            </div>
+            @include('admin.partials.bilingual', ['field' => 'name', 'label' => __('admin.categories.name'), 'model' => $category])
 
-            <div>
-                <label class="block font-medium mb-1 text-slate-700">{{ __('admin.categories.description') }}</label>
-                <textarea name="description" rows="3"
-                    class="w-full border border-slate-200 rounded-lg px-3 py-2">{{ old('description', $category->description) }}</textarea>
-            </div>
+            @include('admin.partials.bilingual', ['field' => 'description', 'label' => __('admin.categories.description'), 'model' => $category, 'type' => 'textarea', 'needsOne' => false])
 
             <div>
                 <label class="block font-medium mb-1 text-slate-700">{{ __('admin.categories.replace_image') }}</label>

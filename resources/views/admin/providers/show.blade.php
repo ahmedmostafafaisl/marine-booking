@@ -244,11 +244,11 @@
                     <div class="flex items-center justify-between py-2 border-b border-slate-50 text-sm">
                         <div>
                             @can('activities.view')
-                                <a href="{{ route('admin.activities.show', $activity) }}" class="text-slate-800 underline">{{ $activity->title }}</a>
+                                <a href="{{ route('admin.activities.show', $activity) }}" class="text-slate-800 underline">{{ $activity->localized('title') }}</a>
                             @else
-                                <span class="text-slate-800">{{ $activity->title }}</span>
+                                <span class="text-slate-800">{{ $activity->localized('title') }}</span>
                             @endcan
-                            <p class="text-xs text-slate-400">{{ $activity->category?->name }}</p>
+                            <p class="text-xs text-slate-400">{{ $activity->category?->localized('name') }}</p>
                         </div>
                         <x-admin.status-badge :variant="$activityVariant" :label="__('admin.activities.statuses.' . $activity->status)" />
                     </div>

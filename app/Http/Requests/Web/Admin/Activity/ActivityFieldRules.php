@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web\Admin\Activity;
 
+use App\Support\Bilingual;
 use Illuminate\Validation\Rule;
 
 /** The core activity fields, validated exactly as the provider API validates them. */
@@ -11,8 +12,8 @@ final class ActivityFieldRules
     {
         return [
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            ...Bilingual::required('title', 'title_ar'),
+            ...Bilingual::optional('description', 'description_ar'),
             'location' => ['nullable', 'string', 'max:255'],
             'meeting_point' => ['nullable', 'string', 'max:255'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],

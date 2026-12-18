@@ -24,10 +24,10 @@ class ActivityDetails
 
         return [
             'id' => $a->id,
-            'title' => $a->title,
+            'title' => $a->localized('title'),
             'city' => $this->catalog->cityName($a),
             'location' => $a->location,
-            'category' => $a->category ? ['id' => $a->category->id, 'name' => $a->category->name] : null,
+            'category' => $a->category ? ['id' => $a->category->id, 'name' => $a->category->localized('name')] : null,
             'image' => $this->catalog->url($cover?->path),
             'gallery' => $images->map(fn ($i) => $this->catalog->url($i->path))->all(),
             'duration_hours' => round($a->duration_minutes / 60, 1),
@@ -49,10 +49,10 @@ class ActivityDetails
             'max_guests' => $a->max_participants,
             'is_certified' => $provider?->verification_status === 'verified',
             'languages' => [],
-            'description' => $a->description,
+            'description' => $a->localized('description'),
             'included' => $a->inclusions->where('type', 'included')->sortBy('sort_order')->pluck('description')->values()->all(),
             'not_included' => $a->inclusions->where('type', 'excluded')->sortBy('sort_order')->pluck('description')->values()->all(),
-            'safety_instructions' => $a->requirements->sortBy('sort_order')->pluck('text')->values()->all(),
+            'safety_instructions' => $a->requirements->sortBy('sort_order')->map(fn ($r) => $r->localized('text'))->values()->all(),
             'cancellation_rules' => $this->policy->rules(),
             // There is no weather service behind the platform, so no weather is shown rather than an invented one.
             'weather' => null,

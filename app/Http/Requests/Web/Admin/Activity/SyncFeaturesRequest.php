@@ -38,7 +38,7 @@ class SyncFeaturesRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['features' => ['present', 'array']]
+        return ['features' => ['present', 'array'], 'features_ar' => ['nullable', 'array']]
             + app(ActivityFeatureService::class)->buildValidationRulesForCategory($this->route('activity')->category_id);
     }
 
@@ -51,5 +51,11 @@ class SyncFeaturesRequest extends FormRequest
     public function payload(): array
     {
         return (array) $this->input('features', []);
+    }
+
+    /** The Arabic text of the text-type features, by key (empty strings are "no Arabic"). */
+    public function payloadAr(): array
+    {
+        return array_map(fn ($v) => filled($v) ? $v : null, (array) $this->input('features_ar', []));
     }
 }

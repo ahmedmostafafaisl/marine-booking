@@ -87,7 +87,7 @@ class ProviderPage
 
         return [
             'id' => $card['id'], 'title' => $card['title'], 'city' => $card['city'], 'image' => $card['image'],
-            'category' => $a->category ? ['id' => $a->category->id, 'name' => $a->category->name] : null,
+            'category' => $a->category ? ['id' => $a->category->id, 'name' => $a->category->localized('name')] : null,
             'duration_hours' => $card['duration_hours'], 'rating' => $card['rating'], 'reviews_count' => $card['reviews_count'], 'price' => $card['price'],
             'price_unit' => $card['price_unit'], 'reservation_type' => $card['reservation_type'], 'is_premium' => $card['is_premium'], 'is_favorite' => $card['is_favorite'],
         ];
@@ -100,7 +100,7 @@ class ProviderPage
 
         return [
             'id' => $base['id'], 'name' => $base['name'], 'avatar' => $base['avatar'], 'rating' => $base['rating'], 'text' => $base['text'], 'date' => $base['date'],
-            'activity' => $r->activity ? ['id' => $r->activity->id, 'title' => $r->activity->title] : null,
+            'activity' => $r->activity ? ['id' => $r->activity->id, 'title' => $r->activity->localized('title')] : null,
             'provider_reply' => $r->reply ? ['text' => $r->reply->text, 'date' => $r->reply->created_at->utc()->format('Y-m-d\TH:i:s\Z')] : null,
         ];
     }

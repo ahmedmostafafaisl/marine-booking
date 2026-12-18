@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased: Arabic and English content (branch `feat/arabic-english-content`)
+
+Categories, activities, booking options, activity options, requirements and features can be added, edited and shown in Arabic, English or both. Full description: `docs/ARABIC_ENGLISH_CONTENT.md`.
+
+- **Migration `2026_12_17_100000`**: only **new nullable** columns (`name_ar`, `description_ar`, `title_ar`, `label_ar`, `options_ar` json, `value_text_ar`, `text_ar`). No existing column was changed.
+- **Validation**: every `_ar` field is nullable; each title/name/text/label needs one of the two languages (create, nested lists, standalone syncs, admin forms; partial updates are checked on the resulting state).
+- **API contracts**: only additions (new optional request fields; new `_ar` keys next to the existing keys). The customer app returns one language per field by `Accept-Language`, falling back to the other language.
+- **Display**: website and dashboard are language-specific with the same fallback; dashboard forms have an English and an Arabic input; search matches both languages.
+- Tests: `CategoryBilingualTest`, `ActivityBilingualContentTest`, `DashboardBilingualContentTest` (18 tests); all existing suites re-run green.
+
 ## Unreleased: review follow-up (phases 1–5), on top of `fbc1176`
 
 Commits, in order (each phase is its own commit; the branches are stacked, the last one has everything):

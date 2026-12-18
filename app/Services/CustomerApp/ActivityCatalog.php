@@ -69,8 +69,8 @@ class ActivityCatalog
         $q->when(! empty($f['q']), function (Builder $query) use ($f) {
             // A bound parameter, so nothing in it can change the query; a % the customer types is just a wildcard.
             $like = '%'.trim($f['q']).'%';
-            $query->where(fn (Builder $w) => $w->where('activities.title', 'like', $like)->orWhere('activities.description', 'like', $like)->orWhere('activities.location', 'like', $like)
-                ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like))
+            $query->where(fn (Builder $w) => $w->where('activities.title', 'like', $like)->orWhere('activities.title_ar', 'like', $like)->orWhere('activities.description', 'like', $like)->orWhere('activities.description_ar', 'like', $like)->orWhere('activities.location', 'like', $like)
+                ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like)->orWhere('name_ar', 'like', $like))
                 ->orWhereHas('city', fn ($c) => $c->where('name_en', 'like', $like)->orWhere('name_ar', 'like', $like)));
         });
         $q->when(! empty($f['provider_id']), fn (Builder $query) => $query->where('activities.provider_id', (int) $f['provider_id']));
@@ -119,7 +119,7 @@ class ActivityCatalog
     {
         return [
             'id' => $a->id,
-            'title' => $a->title,
+            'title' => $a->localized('title'),
             'city' => $this->cityName($a),
             'image' => $this->url($a->coverImage?->path),
             'duration_hours' => round($a->duration_minutes / 60, 1),

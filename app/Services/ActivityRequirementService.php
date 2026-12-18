@@ -17,7 +17,8 @@ class ActivityRequirementService
 
             foreach (array_values($items) as $index => $item) {
                 $created->push($activity->requirements()->create([
-                    'text' => $item['text'],
+                    'text' => $item['text'] ?? null,
+                    'text_ar' => $item['text_ar'] ?? null,
                     'is_mandatory' => $item['is_mandatory'] ?? true,
                     'sort_order' => $index,
                 ]));

@@ -7,7 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActivityOption extends Model
 {
-    use HasUuid;
+    use HasUuid, \App\Traits\HasArabicTranslations;
+
+    /** English fields that also have an `_ar` column (see HasArabicTranslations). */
+    protected array $translatable = ['name', 'description'];
+
+    /** Of those, the ones whose English column is NOT NULL. */
+    protected array $requiredTranslatable = ['name'];
 
     protected $attributes = [
         'extra_price' => 0,
@@ -16,6 +22,8 @@ class ActivityOption extends Model
     ];
 
     protected $fillable = [
+        'name_ar',
+        'description_ar',
         'activity_id',
         'name',
         'description',

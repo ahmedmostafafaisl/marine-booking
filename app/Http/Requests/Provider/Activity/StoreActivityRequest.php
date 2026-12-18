@@ -7,6 +7,7 @@ use App\Enums\ParticipantType;
 use App\Models\ActivitySchedulePeriod;
 use App\Services\ActivityFeatureService;
 use App\Http\Requests\Provider\Activity\Concerns\HasPaymentMethods;
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -30,8 +31,9 @@ class StoreActivityRequest extends FormRequest
         $rules = [
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')],
             'city_id' => ['required', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            // English, Arabic or both: at least one title.
+            ...Bilingual::required('title', 'title_ar'),
+            ...Bilingual::optional('description', 'description_ar'),
             'location' => ['nullable', 'string', 'max:255'],
             'meeting_point' => ['nullable', 'string', 'max:255'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
@@ -54,16 +56,18 @@ class StoreActivityRequest extends FormRequest
             'images.*' => ['image', 'max:4096'],
 
             'features' => ['sometimes', 'nullable', 'array'],
+            // Arabic text of the text-type features, by feature key (optional).
+            'features_ar' => ['sometimes', 'nullable', 'array'],
 
             'options' => ['sometimes', 'nullable', 'array'],
-            'options.*.name' => ['required_with:options', 'string', 'max:255'],
-            'options.*.description' => ['nullable', 'string'],
+            ...Bilingual::required('name', 'name_ar', 255, 'options.*.'),
+            ...Bilingual::optional('description', 'description_ar', null, 'options.*.'),
             'options.*.extra_price' => ['nullable', 'numeric', 'min:0'],
             'options.*.is_required' => ['boolean'],
             'options.*.max_quantity' => ['nullable', 'integer', 'min:1'],
 
             'requirements' => ['sometimes', 'nullable', 'array'],
-            'requirements.*.text' => ['required_with:requirements', 'string', 'max:255'],
+            ...Bilingual::required('text', 'text_ar', 255, 'requirements.*.'),
             'requirements.*.is_mandatory' => ['boolean'],
 
             'inclusions' => ['sometimes', 'nullable', 'array'],
@@ -83,8 +87,8 @@ class StoreActivityRequest extends FormRequest
             'schedule.*.status' => ['sometimes', Rule::in(['active', 'inactive'])],
 
             'booking_options' => ['sometimes', 'nullable', 'array'],
-            'booking_options.*.name' => ['required_with:booking_options', 'string', 'max:255'],
-            'booking_options.*.description' => ['nullable', 'string'],
+            ...Bilingual::required('name', 'name_ar', 255, 'booking_options.*.'),
+            ...Bilingual::optional('description', 'description_ar', null, 'booking_options.*.'),
             'booking_options.*.booking_model' => ['required_with:booking_options', 'string', Rule::in(array_map(fn($c) => $c->value, BookingModel::cases()))],
             'booking_options.*.min_participants' => ['nullable', 'integer', 'min:1'],
             'booking_options.*.max_participants' => ['nullable', 'integer'],
@@ -108,7 +112,7 @@ class StoreActivityRequest extends FormRequest
             'booking_options.*.pricing_rules.*.is_active' => ['sometimes', 'boolean'],
         ];
 
-        if ($this->filled('category_id') && $this->filled('features')) {
+        if ($this->filled('category_id') && ($this->filled('features') || $this->filled('features_ar'))) {
             $rules = array_merge(
                 $rules,
                 app(ActivityFeatureService::class)->buildValidationRulesForCategory((int) $this->input('category_id'))
@@ -165,7 +169,9 @@ class StoreActivityRequest extends FormRequest
             'category_id',
             'city_id',
             'title',
+            'title_ar',
             'description',
+            'description_ar',
             'location',
             'meeting_point',
             'lat',

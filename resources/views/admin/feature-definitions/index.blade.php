@@ -26,8 +26,8 @@
         <tbody>
             @foreach ($definitions as $definition)
                 <tr class="border-b border-slate-50">
-                    <td class="py-2.5 px-4">{{ $definition->category->name }}</td>
-                    <td class="py-2.5 px-4">{{ $definition->label }}</td>
+                    <td class="py-2.5 px-4">{{ $definition->category->localized('name') }}</td>
+                    <td class="py-2.5 px-4">{{ $definition->localized('label') }}</td>
                     <td class="py-2.5 px-4 text-slate-500 font-mono text-xs">{{ $definition->key }}</td>
                     <td class="py-2.5 px-4 text-slate-500">{{ __('admin.feature_definitions.types.'.$definition->type) }}</td>
                     <td class="py-2.5 px-4">

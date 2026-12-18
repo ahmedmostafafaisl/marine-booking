@@ -10,7 +10,7 @@
             <h2 class="text-sm font-semibold text-slate-800 mb-4">{{ __('admin.payments.details_title') }}</h2>
             <dl class="text-sm space-y-2">
                 <div><dt class="text-slate-400">{{ __('admin.payments.reference') }}</dt><dd>{{ $payment->reference_id }}</dd></div>
-                <div><dt class="text-slate-400">{{ __('admin.reservations.activity') }}</dt><dd>{{ $payment->reservation->activity->title }}</dd></div>
+                <div><dt class="text-slate-400">{{ __('admin.reservations.activity') }}</dt><dd>{{ $payment->reservation->activity->localized('title') }}</dd></div>
                 <div><dt class="text-slate-400">{{ __('admin.payments.gateway') }}</dt><dd>{{ $payment->gateway }}</dd></div>
                 <div><dt class="text-slate-400">{{ __('admin.payments.payment_id') }}</dt><dd>{{ $payment->payment_id ?? '—' }}</dd></div>
                 <div><dt class="text-slate-400">{{ __('admin.payments.provider_reference') }}</dt><dd>{{ $payment->provider_reference ?? '—' }}</dd></div>

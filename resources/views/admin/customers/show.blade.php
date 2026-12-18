@@ -72,9 +72,9 @@
                     <div class="flex items-center justify-between py-2 border-b border-slate-50 text-sm">
                         <div>
                             @can('reservations.view')
-                                <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-slate-800 underline">{{ $reservation->activity?->title }}</a>
+                                <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-slate-800 underline">{{ $reservation->activity?->localized('title') }}</a>
                             @else
-                                <span class="text-slate-800">{{ $reservation->activity?->title }}</span>
+                                <span class="text-slate-800">{{ $reservation->activity?->localized('title') }}</span>
                             @endcan
                             <p class="text-xs text-slate-400">{{ $reservation->reservation_date->toDateString() }} · {{ number_format((float) $reservation->total, 2) }} {{ $reservation->currency }}</p>
                         </div>

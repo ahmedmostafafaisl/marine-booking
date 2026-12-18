@@ -8,7 +8,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Activity extends Model
 {
-    use HasUuid, SoftDeletes;
+    use HasUuid, SoftDeletes, \App\Traits\HasArabicTranslations;
+
+    /** English fields that also have an `_ar` column (see HasArabicTranslations). */
+    protected array $translatable = ['title', 'description'];
+
+    /** Of those, the ones whose English column is NOT NULL. */
+    protected array $requiredTranslatable = ['title'];
 
     protected $attributes = [
         'status' => 'draft',
@@ -18,6 +24,8 @@ class Activity extends Model
     ];
 
     protected $fillable = [
+        'title_ar',
+        'description_ar',
         'provider_id',
         'category_id',
         'city_id',

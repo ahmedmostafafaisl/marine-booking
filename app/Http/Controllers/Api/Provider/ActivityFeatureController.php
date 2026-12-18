@@ -23,7 +23,7 @@ class ActivityFeatureController extends BaseApiController
 
         [, $message] = $this->applyEdit(
             $activity,
-            fn () => $this->service->sync($activity, $request->input('features', [])),
+            fn () => $this->service->sync($activity, $request->input('features', []), (array) $request->input('features_ar', [])),
             'Features updated successfully.'
         );
 

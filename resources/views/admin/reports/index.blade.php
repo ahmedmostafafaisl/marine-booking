@@ -86,7 +86,7 @@
                 <tbody>
                     @forelse ($topActivities as $row)
                         <tr class="border-b border-slate-50">
-                            <td class="py-2">{{ $row->title }}</td>
+                            <td class="py-2">{{ $row->localized('title') }}</td>
                             <td class="py-2 text-slate-500">{{ $row->bookings_count }}</td>
                             <td class="py-2 text-slate-500">{{ number_format((float) $row->revenue, 2) }}</td>
                         </tr>
@@ -146,7 +146,7 @@
                 <tbody>
                     @forelse ($topCategories as $row)
                         <tr class="border-b border-slate-50">
-                            <td class="py-2">{{ $row->name }}</td>
+                            <td class="py-2">{{ $row->localized('name') }}</td>
                             <td class="py-2 text-slate-500">{{ $row->bookings_count }}</td>
                             <td class="py-2 text-slate-500">{{ number_format((float) $row->revenue, 2) }}</td>
                         </tr>

@@ -10,7 +10,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ActivityBookingOption extends Model
 {
-    use HasUuid, SoftDeletes;
+    use HasUuid, SoftDeletes, \App\Traits\HasArabicTranslations;
+
+    /** English fields that also have an `_ar` column (see HasArabicTranslations). */
+    protected array $translatable = ['name', 'description'];
+
+    /** Of those, the ones whose English column is NOT NULL. */
+    protected array $requiredTranslatable = ['name'];
 
     protected $attributes = [
         'is_active' => true,
@@ -19,6 +25,8 @@ class ActivityBookingOption extends Model
     ];
 
     protected $fillable = [
+        'name_ar',
+        'description_ar',
         'activity_id',
         'name',
         'slug',

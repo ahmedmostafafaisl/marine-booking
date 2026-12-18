@@ -77,7 +77,7 @@ class ReportController extends Controller
     protected function activitiesRows($from, $to): array
     {
         $rows = $this->service->topActivities($from, $to, 100)
-            ->map(fn($row) => [$row->title, $row->bookings_count, $row->revenue])
+            ->map(fn($row) => [$row->title ?: $row->title_ar, $row->bookings_count, $row->revenue])
             ->all();
 
         return [['Activity', 'Bookings', 'Revenue ('.config('platform.currency').')'], $rows];
@@ -95,7 +95,7 @@ class ReportController extends Controller
     protected function categoriesRows($from, $to): array
     {
         $rows = $this->service->topCategories($from, $to, 100)
-            ->map(fn($row) => [$row->name, $row->bookings_count, $row->revenue])
+            ->map(fn($row) => [$row->name ?: $row->name_ar, $row->bookings_count, $row->revenue])
             ->all();
 
         return [['Category', 'Bookings', 'Revenue ('.config('platform.currency').')'], $rows];

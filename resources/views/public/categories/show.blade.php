@@ -1,18 +1,18 @@
 @extends('public.layout')
 
-@section('title', $category->name . ' — ' . config('branding.name'))
+@section('title', $category->localized('name') . ' — ' . config('branding.name'))
 
 @section('content')
     <div class="max-w-6xl mx-auto px-6 py-10">
         <nav class="text-sm text-slate-400 mb-4">
             <a href="{{ route('public.home') }}" class="hover:text-[var(--brand-accent)]">{{ __('public.nav.home') }}</a>
             <span class="mx-1">/</span>
-            <span class="text-slate-600">{{ $category->name }}</span>
+            <span class="text-slate-600">{{ $category->localized('name') }}</span>
         </nav>
 
-        <h1 class="text-2xl font-semibold mb-2">{{ $category->name }}</h1>
-        @if ($category->description)
-            <p class="text-slate-500 mb-8 max-w-2xl">{{ $category->description }}</p>
+        <h1 class="text-2xl font-semibold mb-2">{{ $category->localized('name') }}</h1>
+        @if ($category->localized('description'))
+            <p class="text-slate-500 mb-8 max-w-2xl">{{ $category->localized('description') }}</p>
         @endif
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web\Admin\Category;
 
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,8 +16,9 @@ class StoreCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            // English, Arabic, or both: at least one name.
+            ...Bilingual::required('name', 'name_ar'),
+            ...Bilingual::optional('description', 'description_ar'),
             'image' => ['nullable', 'image', 'max:2048'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'sort_order' => ['nullable', 'integer', 'min:0'],
@@ -25,6 +27,6 @@ class StoreCategoryRequest extends FormRequest
 
     public function payload(): array
     {
-        return $this->only(['name', 'description', 'status', 'sort_order']);
+        return $this->only(['name', 'name_ar', 'description', 'description_ar', 'status', 'sort_order']);
     }
 }

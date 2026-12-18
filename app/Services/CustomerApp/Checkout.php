@@ -324,7 +324,7 @@ class Checkout
             // What kind of booking this is: `persons` (the guests, adult and child), `time_window` (from and to), or what else the option is booked by (units, time, fixed).
             'booking_type' => $window ? 'time_window' : ReservationType::of($option->booking_model),
             'reservation_type' => ReservationType::of($option->booking_model),
-            'booking_option' => ['id' => $option->id, 'name' => $option->name, 'reservation_type' => ReservationType::of($option->booking_model), 'booking_model' => $option->booking_model->value],
+            'booking_option' => ['id' => $option->id, 'name' => $option->localized('name'), 'reservation_type' => ReservationType::of($option->booking_model), 'booking_model' => $option->booking_model->value],
             // The slot is what is BOOKED: for a booking by time the window (12:45 to 16:30), not the whole departure, which is `departure`.
             'slot' => $window
                 ? ['id' => $period->id, 'date' => $day->toDateString(), 'time' => $window['from']->format('H:i'), 'end_time' => $window['to']->format('H:i'), 'duration_minutes' => $window['minutes'], 'duration_label' => self::minutesLabel($window['minutes']), 'departure' => ['time' => substr($period->start_time, 0, 5), 'end_time' => $period->end_time ? substr($period->end_time, 0, 5) : null, 'operating_date' => $day->toDateString()]]
@@ -421,7 +421,7 @@ class Checkout
             'timezone' => self::tz(),
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
-            'booking_option' => $option ? ['id' => $option->id, 'name' => $option->name, 'reservation_type' => ReservationType::of($option->booking_model)] : null,
+            'booking_option' => $option ? ['id' => $option->id, 'name' => $option->localized('name'), 'reservation_type' => ReservationType::of($option->booking_model)] : null,
             // Every booking option a customer can pick, with its prices and, for one booked by time, the shortest booking in minutes and what it costs.
             'booking_options' => $this->priceOptions->forAvailability($activity),
             'max_guests' => $option ? $this->capacity($activity, $option) : $activity->max_participants,

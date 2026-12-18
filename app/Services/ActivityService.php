@@ -23,7 +23,7 @@ class ActivityService
 
         return DB::transaction(function () use ($provider, $data) {
             $data['provider_id'] = $provider->id;
-            $data['slug'] = $this->generateUniqueSlug($data['title']);
+            $data['slug'] = $this->generateUniqueSlug(Activity::slugFrom($data['title'] ?? null, $data['title_ar'] ?? null, 'activity'));
 
             return $this->repository->create($data);
         });
@@ -32,8 +32,9 @@ class ActivityService
     public function update(Activity $activity, array $data): Activity
     {
         return DB::transaction(function () use ($activity, $data) {
-            if (isset($data['title']) && $data['title'] !== $activity->title) {
-                $data['slug'] = $this->generateUniqueSlug($data['title'], $activity->id);
+            if (filled($data['title'] ?? null) && $data['title'] !== $activity->title) {
+                // English renamed: the slug follows it (as before). Arabic-only renames leave the slug alone.
+                $data['slug'] = $this->generateUniqueSlug(Activity::slugFrom($data['title'], null, 'activity'), $activity->id);
             }
 
             $categoryChanging = isset($data['category_id']) && (int) $data['category_id'] !== $activity->category_id;
@@ -77,9 +78,9 @@ class ActivityService
         $activity->restore();
     }
 
-    protected function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    /** @param  string  $base  a slug already (Activity::slugFrom), made unique here */
+    protected function generateUniqueSlug(string $base, ?int $ignoreId = null): string
     {
-        $base = Str::slug($title);
         $slug = $base;
         $suffix = 1;
 

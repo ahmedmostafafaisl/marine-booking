@@ -13,6 +13,7 @@ class ActivityRequirementResource extends JsonResource
             'id' => $this->id,
             'uuid' => $this->uuid,
             'text' => $this->text,
+            'text_ar' => $this->text_ar,
             'is_mandatory' => $this->is_mandatory,
         ];
     }

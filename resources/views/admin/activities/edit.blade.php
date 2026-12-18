@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('title', __('admin.activities.edit_title'))
-@section('page_title', $activity->title)
+@section('page_title', $activity->localized('title'))
 
 @section('content')
     @php
@@ -56,7 +56,7 @@
                 @endphp
                 <div>
                     <label class="block font-medium mb-1 text-slate-700">
-                        {{ $definition->label }}@if ($definition->is_required) <span class="text-red-500">*</span>@endif
+                        {{ $definition->localized('label') }}@if ($definition->is_required) <span class="text-red-500">*</span>@endif
                     </label>
 
                     @switch($definition->type)
@@ -77,7 +77,7 @@
                         @case('select')
                             <select name="features[{{ $definition->key }}]" class="w-full border border-slate-200 rounded-lg px-3 py-2">
                                 <option value="">—</option>
-                                @foreach ($definition->options ?? [] as $option)
+                                @foreach ($definition->localizedOptions() as $option)
                                     <option value="{{ $option['key'] }}" @selected((string) $current === (string) $option['key'])>{{ $option['label'] }}</option>
                                 @endforeach
                             </select>
@@ -85,7 +85,7 @@
 
                         @case('multi_select')
                             <div class="flex flex-wrap gap-4">
-                                @foreach ($definition->options ?? [] as $option)
+                                @foreach ($definition->localizedOptions() as $option)
                                     <label class="inline-flex items-center gap-2">
                                         <input type="checkbox" name="features[{{ $definition->key }}][]" value="{{ $option['key'] }}"
                                             @checked(in_array($option['key'], (array) $current, true))>
@@ -96,8 +96,16 @@
                             @break
 
                         @default
-                            <input type="text" name="features[{{ $definition->key }}]" value="{{ $current }}"
-                                class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                            @php $currentAr = old('features_ar.' . $definition->key, $featureValuesAr[$definition->key] ?? null); @endphp
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <input type="text" name="features[{{ $definition->key }}]" value="{{ $current }}" lang="en" dir="ltr" placeholder="{{ __('admin.bilingual.en') }}"
+                                    class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                <input type="text" name="features_ar[{{ $definition->key }}]" value="{{ $currentAr }}" lang="ar" dir="rtl" placeholder="{{ __('admin.bilingual.ar') }}"
+                                    class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                            </div>
+                            @error('features_ar.' . $definition->key)
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                     @endswitch
 
                     @error('features.' . $definition->key)
@@ -115,8 +123,8 @@
 
         {{-- Requirements --}}
         @php
-            $requirementRows = old('requirements', $activity->requirements->map(fn ($r) => ['text' => $r->text, 'is_mandatory' => $r->is_mandatory])->all());
-            $requirementRows = array_pad(array_values($requirementRows), count($requirementRows) + 3, ['text' => '', 'is_mandatory' => false]);
+            $requirementRows = old('requirements', $activity->requirements->map(fn ($r) => ['text' => $r->getRawOriginal('text'), 'text_ar' => $r->text_ar, 'is_mandatory' => $r->is_mandatory])->all());
+            $requirementRows = array_pad(array_values($requirementRows), count($requirementRows) + 3, ['text' => '', 'text_ar' => '', 'is_mandatory' => false]);
         @endphp
         <form id="requirements" method="POST" action="{{ route('admin.activities.requirements', $activity) }}"
             class="bg-white rounded-xl border border-slate-200 p-6 space-y-3 text-sm">
@@ -127,8 +135,11 @@
 
             @foreach ($requirementRows as $i => $row)
                 <div class="flex items-center gap-3">
-                    <input type="text" name="requirements[{{ $i }}][text]" value="{{ $row['text'] ?? '' }}" maxlength="255"
-                        placeholder="{{ __('admin.activities.requirement_text') }}"
+                    <input type="text" name="requirements[{{ $i }}][text]" value="{{ $row['text'] ?? '' }}" maxlength="255" lang="en" dir="ltr"
+                        placeholder="{{ __('admin.activities.requirement_text') }} ({{ __('admin.bilingual.en') }})"
+                        class="flex-1 border border-slate-200 rounded-lg px-3 py-2">
+                    <input type="text" name="requirements[{{ $i }}][text_ar]" value="{{ $row['text_ar'] ?? '' }}" maxlength="255" lang="ar" dir="rtl"
+                        placeholder="{{ __('admin.activities.requirement_text') }} ({{ __('admin.bilingual.ar') }})"
                         class="flex-1 border border-slate-200 rounded-lg px-3 py-2">
                     <input type="hidden" name="requirements[{{ $i }}][is_mandatory]" value="0">
                     <label class="inline-flex items-center gap-1 text-slate-500">

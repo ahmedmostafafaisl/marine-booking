@@ -7,6 +7,7 @@ use App\Enums\ParticipantType;
 use App\Models\ActivitySchedulePeriod;
 use App\Services\ActivityFeatureService;
 use App\Http\Requests\Provider\Activity\Concerns\HasPaymentMethods;
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -31,8 +32,9 @@ class UpdateActivityRequest extends FormRequest
             'category_id' => ['sometimes', 'integer', Rule::exists('categories', 'id')->where('status', 'active')],
             // An edit is partial like every other field here: left out = left alone (older activities have no city). Sent = must be an active city, never null.
             'city_id' => ['sometimes', 'required', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
-            'title' => ['sometimes', 'string', 'max:255'],
-            'description' => ['sometimes', 'nullable', 'string'],
+            // Sent = checked; not sent = untouched. The activity must still end up with a title in one language (see withValidator).
+            ...Bilingual::partial('title', 'title_ar'),
+            ...Bilingual::optional('description', 'description_ar', null, '', true),
             'location' => ['sometimes', 'nullable', 'string', 'max:255'],
             'meeting_point' => ['sometimes', 'nullable', 'string', 'max:255'],
             'lat' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
@@ -54,16 +56,18 @@ class UpdateActivityRequest extends FormRequest
             'deleted_image_ids.*' => ['integer', 'distinct'],
 
             'features' => ['sometimes', 'nullable', 'array'],
+            // Arabic text of the text-type features, by feature key (optional).
+            'features_ar' => ['sometimes', 'nullable', 'array'],
 
             'options' => ['sometimes', 'nullable', 'array'],
-            'options.*.name' => ['required_with:options', 'string', 'max:255'],
-            'options.*.description' => ['nullable', 'string'],
+            ...Bilingual::required('name', 'name_ar', 255, 'options.*.'),
+            ...Bilingual::optional('description', 'description_ar', null, 'options.*.'),
             'options.*.extra_price' => ['nullable', 'numeric', 'min:0'],
             'options.*.is_required' => ['boolean'],
             'options.*.max_quantity' => ['nullable', 'integer', 'min:1'],
 
             'requirements' => ['sometimes', 'nullable', 'array'],
-            'requirements.*.text' => ['required_with:requirements', 'string', 'max:255'],
+            ...Bilingual::required('text', 'text_ar', 255, 'requirements.*.'),
             'requirements.*.is_mandatory' => ['boolean'],
 
             'inclusions' => ['sometimes', 'nullable', 'array'],
@@ -80,8 +84,8 @@ class UpdateActivityRequest extends FormRequest
             'schedule.*.status' => ['sometimes', Rule::in(['active', 'inactive'])],
 
             'booking_options' => ['sometimes', 'nullable', 'array'],
-            'booking_options.*.name' => ['required_with:booking_options', 'string', 'max:255'],
-            'booking_options.*.description' => ['nullable', 'string'],
+            ...Bilingual::required('name', 'name_ar', 255, 'booking_options.*.'),
+            ...Bilingual::optional('description', 'description_ar', null, 'booking_options.*.'),
             'booking_options.*.booking_model' => ['required_with:booking_options', 'string', Rule::in(array_map(fn($c) => $c->value, BookingModel::cases()))],
             'booking_options.*.min_participants' => ['nullable', 'integer', 'min:1'],
             'booking_options.*.max_participants' => ['nullable', 'integer'],
@@ -105,7 +109,7 @@ class UpdateActivityRequest extends FormRequest
             'booking_options.*.pricing_rules.*.is_active' => ['sometimes', 'boolean'],
         ];
 
-        if ($this->filled('features')) {
+        if ($this->filled('features') || $this->filled('features_ar')) {
             $categoryId = $this->filled('category_id')
                 ? (int) $this->input('category_id')
                 : $this->route('activity')?->category_id;
@@ -137,6 +141,7 @@ class UpdateActivityRequest extends FormRequest
     {
         $validator->after(function (Validator $validator) {
             $this->checkPhotos($validator);
+            Bilingual::ensureOne($validator, $this->only(['title', 'title_ar']), $this->route('activity'), 'title', 'title_ar');
 
             foreach ((array) ($this->input('booking_options') ?? []) as $index => $option) {
                 $model = $option['booking_model'] ?? null;
@@ -192,7 +197,9 @@ class UpdateActivityRequest extends FormRequest
             'category_id',
             'city_id',
             'title',
+            'title_ar',
             'description',
+            'description_ar',
             'location',
             'meeting_point',
             'lat',

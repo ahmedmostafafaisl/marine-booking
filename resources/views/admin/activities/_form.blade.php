@@ -27,7 +27,7 @@ provider is fixed once it exists).
     <select id="category_id" name="category_id" required class="w-full border border-slate-200 rounded-lg px-3 py-2">
         <option value="">{{ __('admin.activities.choose_category') }}</option>
         @foreach ($categories as $category)
-            <option value="{{ $category->id }}" @selected((string) old('category_id', $activity?->category_id) === (string) $category->id)>{{ $category->name }}</option>
+            <option value="{{ $category->id }}" @selected((string) old('category_id', $activity?->category_id) === (string) $category->id)>{{ $category->localized('name') }}</option>
         @endforeach
     </select>
     @error('category_id')
@@ -38,8 +38,8 @@ provider is fixed once it exists).
     @endif
 </div>
 
-<x-admin.field name="title" :label="__('admin.activities.title_field')" :value="$activity?->title" required />
-<x-admin.field name="description" type="textarea" rows="5" :label="__('admin.activities.description_field')" :value="$activity?->description" />
+@include('admin.partials.bilingual', ['field' => 'title', 'label' => __('admin.activities.title_field'), 'model' => $activity ?? null])
+@include('admin.partials.bilingual', ['field' => 'description', 'label' => __('admin.activities.description_field'), 'model' => $activity ?? null, 'type' => 'textarea', 'rows' => 5, 'needsOne' => false])
 
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <x-admin.field name="location" :label="__('admin.activities.location')" :value="$activity?->location" />

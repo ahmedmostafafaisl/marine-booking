@@ -3,14 +3,14 @@
     <div class="aspect-video bg-slate-100 flex items-center justify-center text-slate-300 text-xs">
         @if ($activity->images->isNotEmpty())
             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($activity->images->first()->path) }}"
-                alt="{{ $activity->title }}" class="w-full h-full object-cover">
+                alt="{{ $activity->localized('title') }}" class="w-full h-full object-cover">
         @else
             {{ __('public.activity.no_image') }}
         @endif
     </div>
     <div class="p-4">
-        <p class="text-xs text-slate-400 mb-1">{{ $activity->category->name ?? '' }}</p>
-        <p class="font-medium text-slate-800 mb-2">{{ $activity->title }}</p>
+        <p class="text-xs text-slate-400 mb-1">{{ $activity->category?->localized('name') ?? '' }}</p>
+        <p class="font-medium text-slate-800 mb-2">{{ $activity->localized('title') }}</p>
         <div class="flex items-center justify-between text-sm">
             @if ($activity->reviews_count > 0)
                 <span class="text-amber-500">★ {{ number_format((float) $activity->average_rating, 1) }}</span>

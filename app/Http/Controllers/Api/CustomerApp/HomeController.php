@@ -54,7 +54,7 @@ class HomeController extends CustomerAppController
                 ->get()
                 ->map(fn(Category $c) => [
                     'id' => $c->id,
-                    'name' => $c->name,
+                    'name' => $c->localized('name'),
                     'icon' => $this->catalog->url($c->image),
                 ])
                 ->all(),

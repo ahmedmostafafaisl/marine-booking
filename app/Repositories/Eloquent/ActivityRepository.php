@@ -101,7 +101,8 @@ class ActivityRepository extends BaseRepository implements ActivityRepositoryInt
         }
 
         if (! empty($filters['search'])) {
-            $query->where('title', 'like', '%'.$filters['search'].'%');
+            $term = '%'.$filters['search'].'%';
+            $query->where(fn ($q) => $q->where('title', 'like', $term)->orWhere('title_ar', 'like', $term));
         }
 
         if (! empty($filters['location'])) {
@@ -170,7 +171,7 @@ class ActivityRepository extends BaseRepository implements ActivityRepositoryInt
         if (! empty($filters['search'])) {
             $term = '%'.$filters['search'].'%';
 
-            $query->where(fn ($q) => $q->where('title', 'like', $term)
+            $query->where(fn ($q) => $q->where('title', 'like', $term)->orWhere('title_ar', 'like', $term)
                 ->orWhereHas('provider', fn ($p) => $p->where('business_name', 'like', $term)));
         }
 

@@ -7,9 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActivityFeatureValue extends Model
 {
-    use HasUuid;
+    use HasUuid, \App\Traits\HasArabicTranslations;
+
+    /** English fields that also have an `_ar` column (see HasArabicTranslations). */
+    protected array $translatable = ['value_text'];
+
+    /** Of those, the ones whose English column is NOT NULL. */
+    protected array $requiredTranslatable = [];
 
     protected $fillable = [
+        'value_text_ar',
         'activity_id',
         'feature_definition_id',
         'value_text',

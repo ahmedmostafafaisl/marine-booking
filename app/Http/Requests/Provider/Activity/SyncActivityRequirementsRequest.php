@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Provider\Activity;
 
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SyncActivityRequirementsRequest extends FormRequest
@@ -15,7 +16,7 @@ class SyncActivityRequirementsRequest extends FormRequest
     {
         return [
             'requirements' => ['present', 'array'],
-            'requirements.*.text' => ['required', 'string', 'max:255'],
+            ...Bilingual::required('text', 'text_ar', 255, 'requirements.*.'),
             'requirements.*.is_mandatory' => ['boolean'],
         ];
     }

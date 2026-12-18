@@ -16,7 +16,7 @@ class CategoryService
     public function create(array $data, ?UploadedFile $image = null): Category
     {
         return DB::transaction(function () use ($data, $image) {
-            $data['slug'] = $this->generateUniqueSlug($data['name']);
+            $data['slug'] = $this->generateUniqueSlug(Category::slugFrom($data['name'] ?? null, $data['name_ar'] ?? null, 'category'));
 
             if ($image) {
                 $data['image'] = $image->store('categories', 'public');
@@ -29,8 +29,8 @@ class CategoryService
     public function update(Category $category, array $data, ?UploadedFile $image = null): Category
     {
         return DB::transaction(function () use ($category, $data, $image) {
-            if (isset($data['name']) && $data['name'] !== $category->name) {
-                $data['slug'] = $this->generateUniqueSlug($data['name'], $category->id);
+            if (filled($data['name'] ?? null) && $data['name'] !== $category->name) {
+                $data['slug'] = $this->generateUniqueSlug(Category::slugFrom($data['name'], $data['name_ar'] ?? $category->name_ar, 'category'), $category->id);
             }
 
             if ($image) {
@@ -54,9 +54,9 @@ class CategoryService
         $this->repository->delete($category);
     }
 
-    protected function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    /** @param  string  $base  a slug already (Category::slugFrom), made unique here */
+    protected function generateUniqueSlug(string $base, ?int $ignoreId = null): string
     {
-        $base = Str::slug($name);
         $slug = $base;
         $suffix = 1;
 

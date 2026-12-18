@@ -67,8 +67,8 @@
                     <tr class="border-b border-slate-50">
                         <td class="py-2.5 px-4 text-slate-500">#{{ $reservation->id }}</td>
                         <td class="py-2.5 px-4"><x-admin.account-name :user="$reservation->customer->user" /></td>
-                        <td class="py-2.5 px-4 text-slate-500">{{ $reservation->activity->title }}</td>
-                        <td class="py-2.5 px-4 text-slate-500">{{ $reservation->bookingOption->name }}</td>
+                        <td class="py-2.5 px-4 text-slate-500">{{ $reservation->activity->localized('title') }}</td>
+                        <td class="py-2.5 px-4 text-slate-500">{{ $reservation->bookingOption->localized('name') }}</td>
                         <td class="py-2.5 px-4 text-slate-500">{{ $reservation->reservation_date->toDateString() }}</td>
                         <td class="py-2.5 px-4 text-slate-500">{{ number_format((float) $reservation->total, 2) }} {{ $reservation->currency }}</td>
                         <td class="py-2.5 px-4">

@@ -233,8 +233,8 @@ class ActivityController extends BaseApiController
             $stored = array_merge($stored, $this->imageService->upload($activity, $files)->pluck('path')->all());
         }
 
-        if ($request->filled('features')) {
-            $this->featureService->sync($activity, $request->input('features', []));
+        if ($request->filled('features') || $request->filled('features_ar')) {
+            $this->featureService->sync($activity, (array) $request->input('features', []), (array) $request->input('features_ar', []));
         }
 
         if ($sent('options')) {

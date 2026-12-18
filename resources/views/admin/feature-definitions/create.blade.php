@@ -18,15 +18,12 @@
             <label class="block font-medium mb-1 text-slate-700">{{ __('admin.feature_definitions.category') }}</label>
             <select name="category_id" required class="w-full border border-slate-200 rounded-lg px-3 py-2">
                 @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>
+                    <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->localized('name') }}</option>
                 @endforeach
             </select>
         </div>
 
-        <div>
-            <label class="block font-medium mb-1 text-slate-700">{{ __('admin.feature_definitions.label') }}</label>
-            <input type="text" name="label" value="{{ old('label') }}" required class="w-full border border-slate-200 rounded-lg px-3 py-2">
-        </div>
+        @include('admin.partials.bilingual', ['field' => 'label', 'label' => __('admin.feature_definitions.label'), 'model' => null])
 
         <div>
             <label class="block font-medium mb-1 text-slate-700">{{ __('admin.feature_definitions.key') }}</label>
@@ -47,6 +44,12 @@
             <label class="block font-medium mb-1 text-slate-700">{{ __('admin.feature_definitions.options') }}</label>
             <textarea name="options" rows="4" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs">{{ old('options') }}</textarea>
             <p class="text-xs text-slate-400 mt-1">{{ __('admin.feature_definitions.options_hint') }}</p>
+        </div>
+
+        <div>
+            <label class="block font-medium mb-1 text-slate-700">{{ __('admin.feature_definitions.options') }} ({{ __('admin.bilingual.ar') }})</label>
+            <textarea name="options_ar" rows="4" dir="rtl" lang="ar" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs">{{ old('options_ar') }}</textarea>
+            <p class="text-xs text-slate-400 mt-1">{{ __('admin.feature_definitions.options_ar_hint') }}</p>
         </div>
 
         <label class="flex items-center gap-2 text-sm">

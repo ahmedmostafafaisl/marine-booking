@@ -87,14 +87,14 @@ class ReportService
     public function topActivities(Carbon $from, Carbon $to, int $limit = 10): Collection
     {
         return Activity::query()
-            ->select('activities.id', 'activities.title', 'activities.uuid')
+            ->select('activities.id', 'activities.title', 'activities.title_ar', 'activities.uuid')
             ->selectRaw('COUNT(DISTINCT payments.id) as bookings_count')
             ->selectRaw('COALESCE(SUM(payments.amount), 0) as revenue')
             ->join('reservations', 'reservations.activity_id', '=', 'activities.id')
             ->join('payments', 'payments.reservation_id', '=', 'reservations.id')
             ->whereIn('payments.status', self::SUCCEEDED_STATUSES)
             ->whereBetween('payments.paid_at', [$from, $to])
-            ->groupBy('activities.id', 'activities.title', 'activities.uuid')
+            ->groupBy('activities.id', 'activities.title', 'activities.title_ar', 'activities.uuid')
             ->orderByDesc('revenue')
             ->limit($limit)
             ->get();
@@ -120,7 +120,7 @@ class ReportService
     public function topCategories(Carbon $from, Carbon $to, int $limit = 10): Collection
     {
         return Category::query()
-            ->select('categories.id', 'categories.name')
+            ->select('categories.id', 'categories.name', 'categories.name_ar')
             ->selectRaw('COUNT(DISTINCT payments.id) as bookings_count')
             ->selectRaw('COALESCE(SUM(payments.amount), 0) as revenue')
             ->join('activities', 'activities.category_id', '=', 'categories.id')
@@ -128,7 +128,7 @@ class ReportService
             ->join('payments', 'payments.reservation_id', '=', 'reservations.id')
             ->whereIn('payments.status', self::SUCCEEDED_STATUSES)
             ->whereBetween('payments.paid_at', [$from, $to])
-            ->groupBy('categories.id', 'categories.name')
+            ->groupBy('categories.id', 'categories.name', 'categories.name_ar')
             ->orderByDesc('revenue')
             ->limit($limit)
             ->get();

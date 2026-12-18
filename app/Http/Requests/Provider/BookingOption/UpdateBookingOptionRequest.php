@@ -4,6 +4,7 @@ namespace App\Http\Requests\Provider\BookingOption;
 
 use App\Enums\BookingModel;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -27,8 +28,8 @@ class UpdateBookingOptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:255'],
-            'description' => ['sometimes', 'nullable', 'string'],
+            ...Bilingual::partial('name', 'name_ar'),
+            ...Bilingual::optional('description', 'description_ar', null, '', true),
             'booking_model' => ['sometimes', 'string', Rule::in(array_map(fn($c) => $c->value, BookingModel::cases()))],
 
             'min_participants' => ['sometimes', 'nullable', 'integer', 'min:1'],
@@ -56,6 +57,8 @@ class UpdateBookingOptionRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function ($validator) {
+            Bilingual::ensureOne($validator, $this->only(['name', 'name_ar']), $this->route('bookingOption') instanceof Model ? $this->route('bookingOption') : null, 'name', 'name_ar');
+
             $min = $this->input('min_duration_minutes', $this->existing('min_duration_minutes'));
             $max = $this->input('max_duration_minutes', $this->existing('max_duration_minutes'));
 
@@ -86,7 +89,9 @@ class UpdateBookingOptionRequest extends FormRequest
     {
         return $this->only([
             'name',
+            'name_ar',
             'description',
+            'description_ar',
             'booking_model',
             'min_participants',
             'max_participants',
