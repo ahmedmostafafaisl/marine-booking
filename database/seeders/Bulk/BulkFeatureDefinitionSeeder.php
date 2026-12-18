@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Bulk;
 
+use Database\Seeders\Concerns\ArabicCatalog;
 use Database\Seeders\Bulk\Concerns\BulkPools;
 use Illuminate\Support\Facades\DB;
 
@@ -40,8 +41,10 @@ class BulkFeatureDefinitionSeeder extends BulkSeeder
                         'category_id' => $categoryId,
                         'key' => $key,
                         'label' => $label,
+                        'label_ar' => ArabicCatalog::t($label),
                         'type' => $type,
                         'options' => $options ? json_encode($options) : null,
+                        'options_ar' => ($ar = ArabicCatalog::options($options)) ? json_encode($ar, JSON_UNESCAPED_UNICODE) : null,
                         'is_required' => $order === 0 && $this->chance(25) ? 1 : 0,
                         'sort_order' => $order,
                         'status' => 'active',
@@ -52,5 +55,14 @@ class BulkFeatureDefinitionSeeder extends BulkSeeder
                 }
             }
         })());
+
+        $this->backfillArabic('feature_definitions', 'label', 'label_ar');
+
+        // The Arabic option lists of rows written before the column existed (one UPDATE per distinct list).
+        foreach (DB::table('feature_definitions')->whereNotNull('options')->whereNull('options_ar')->distinct()->pluck('options') as $json) {
+            if (($ar = ArabicCatalog::options(json_decode($json, true))) !== null) {
+                DB::table('feature_definitions')->where('options', $json)->whereNull('options_ar')->update(['options_ar' => json_encode($ar, JSON_UNESCAPED_UNICODE)]);
+            }
+        }
     }
 }

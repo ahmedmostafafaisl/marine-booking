@@ -307,4 +307,25 @@ class CustomerAppAvailabilityAndSummaryTest extends TestCase
         }
         $this->summary()->assertStatus(429)->assertJsonPath('code', 'TOO_MANY_REQUESTS');
     }
+
+    /** Every price and total of the summary is an amount with at most two decimals, whatever the percentages work out to. */
+    public function test_every_amount_of_the_summary_is_rounded_to_two_decimals(): void
+    {
+        config(['customer_app.service_fee_percent' => 0.01, 'customer_app.vat_percent' => 15]);
+        $this->coupon(['code' => 'ODD', 'type' => 'percent', 'value' => 7.77]);
+
+        $d = $this->summary(['guests' => 3, 'coupon_code' => 'ODD'])->assertOk()->json('data');
+
+        $amounts = [$d['unit_price'], $d['subtotal'], $d['discount'], $d['service_fee'], $d['vat'], $d['total']];
+        foreach ($d['lines'] as $line) {
+            $amounts[] = $line['unit_price'];
+            $amounts[] = $line['total'];
+        }
+        foreach ($amounts as $amount) {
+            $this->assertSame(round($amount, 2), (float) $amount, "{$amount} has more than two decimals");
+        }
+
+        // 3 x 1,500 = 4,500; coupon 7.77% = 349.65; fee 0.01% of 4,500 = 0.45; VAT 15% of (4,500 - 349.65 + 0.45) = 622.62; total 4,773.42.
+        $this->assertEquals([4500, 349.65, 0.45, 622.62, 4773.42], [$d['subtotal'], $d['discount'], $d['service_fee'], $d['vat'], $d['total']]);
+    }
 }

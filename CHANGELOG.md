@@ -8,6 +8,8 @@ Categories, activities, booking options, activity options, requirements and feat
 - **Validation**: every `_ar` field is nullable; each title/name/text/label needs one of the two languages (create, nested lists, standalone syncs, admin forms; partial updates are checked on the resulting state).
 - **API contracts**: only additions (new optional request fields; new `_ar` keys next to the existing keys). The customer app returns one language per field by `Accept-Language`, falling back to the other language.
 - **Display**: website and dashboard are language-specific with the same fallback; dashboard forms have an English and an Arabic input; search matches both languages.
+- **Seeders** (demo and bulk) write the Arabic text; seeding again fills the missing Arabic of older rows without overwriting any (`ArabicCatalog`, `SeedersArabicContentTest`).
+- Provider app `GET /provider/categories` also returns `name_ar`.
 - Tests: `CategoryBilingualTest`, `ActivityBilingualContentTest`, `DashboardBilingualContentTest` (18 tests); all existing suites re-run green.
 
 ## Unreleased: review follow-up (phases 1–5), on top of `fbc1176`

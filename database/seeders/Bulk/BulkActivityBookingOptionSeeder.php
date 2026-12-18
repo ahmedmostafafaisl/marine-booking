@@ -3,6 +3,7 @@
 namespace Database\Seeders\Bulk;
 
 use Database\Seeders\Bulk\Concerns\IteratesBulkActivities;
+use Database\Seeders\Concerns\ArabicCatalog;
 use Illuminate\Support\Str;
 
 /**
@@ -43,8 +44,10 @@ class BulkActivityBookingOptionSeeder extends BulkSeeder
                         'uuid' => $this->uuid('booking-option', "{$activity->id}-{$model}"),
                         'activity_id' => $activity->id,
                         'name' => $name,
+                        'name_ar' => ArabicCatalog::t($name),
                         'slug' => Str::slug($name),
                         'description' => null,
+                        'description_ar' => null,
                         'booking_model' => $model,
                         'min_participants' => $model === 'per_group' ? 2 : null,
                         'max_participants' => $model === 'per_group' ? $this->rand(6, 12) : null,
@@ -65,5 +68,7 @@ class BulkActivityBookingOptionSeeder extends BulkSeeder
                 }
             }
         })());
+
+        $this->backfillArabic('activity_booking_options', 'name', 'name_ar');
     }
 }

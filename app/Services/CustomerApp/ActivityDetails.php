@@ -10,6 +10,9 @@ use App\Services\PriceOptions;
 /** The full activity page of the customer app. Where the platform has no data for a field, the field says so (null or empty) rather than invent it. */
 class ActivityDetails
 {
+    /** Payment methods the activity page lists as `false` because their payment flow is not integrated yet. */
+    public const NOT_YET_INTEGRATED_METHODS = ['apple_pay', 'visa', 'mada', 'mastercard'];
+
     public function __construct(private readonly ActivityCatalog $catalog, private readonly CancellationPolicy $policy, private readonly PriceOptions $priceOptions) {}
 
     /** @return array<string, mixed> */
@@ -45,7 +48,9 @@ class ActivityDetails
             'is_favorite' => in_array($a->id, $favorites, true),
             'free_cancellation' => $this->policy->isFree(),
             // Card, Apple Pay and mada are always possible; these two are the buy-now-pay-later methods the provider turned on for this activity.
-            'allowed_payment_methods' => ['tabby' => (bool) $a->allows_tabby, 'tamara' => (bool) $a->allows_tamara],
+            // Tabby and Tamara: the provider's choice for this activity. The rest are listed as `false` until each one's payment flow is integrated and tested
+            // (see NOT_YET_INTEGRATED_METHODS); turning one on later is a change to that list, not to this page.
+            'allowed_payment_methods' => ['tabby' => (bool) $a->allows_tabby, 'tamara' => (bool) $a->allows_tamara] + array_fill_keys(self::NOT_YET_INTEGRATED_METHODS, false),
             'max_guests' => $a->max_participants,
             'is_certified' => $provider?->verification_status === 'verified',
             'languages' => [],

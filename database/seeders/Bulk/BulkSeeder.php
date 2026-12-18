@@ -188,6 +188,19 @@ abstract class BulkSeeder extends Seeder
      *
      * @param  iterable<array<string, mixed>>  $rows
      */
+    /**
+     * Rows written before the Arabic columns existed: gives each distinct English text its Arabic where the Arabic is still
+     * NULL. One UPDATE per distinct text (a few dozen), never a row-by-row pass, and never over Arabic that is already there.
+     */
+    protected function backfillArabic(string $table, string $englishColumn, string $arabicColumn): void
+    {
+        foreach (DB::table($table)->whereNull($arabicColumn)->where($englishColumn, '!=', '')->distinct()->pluck($englishColumn) as $english) {
+            if (($arabic = \Database\Seeders\Concerns\ArabicCatalog::t($english)) !== null) {
+                DB::table($table)->where($englishColumn, $english)->whereNull($arabicColumn)->update([$arabicColumn => $arabic]);
+            }
+        }
+    }
+
     protected function insert(string $table, iterable $rows): int
     {
         $buffer = [];

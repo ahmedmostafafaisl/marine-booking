@@ -48,13 +48,13 @@ class CustomerAppPaymentMethodsTest extends TestCase
     {
         $page = fn () => $this->ca(null, 'GET', "/activities/{$this->a['activity']->id}")->json('data.allowed_payment_methods');
 
-        $this->assertSame(['tabby' => false, 'tamara' => false], $page());
+        $this->assertSame(['tabby' => false, 'tamara' => false, 'apple_pay' => false, 'visa' => false, 'mada' => false, 'mastercard' => false], $page());
 
         $this->a['activity']->update(['allows_tabby' => true]);
-        $this->assertSame(['tabby' => true, 'tamara' => false], $page());
+        $this->assertSame(['tabby' => true, 'tamara' => false, 'apple_pay' => false, 'visa' => false, 'mada' => false, 'mastercard' => false], $page());
 
         $this->a['activity']->update(['allows_tamara' => true, 'allows_tabby' => false]);
-        $this->assertSame(['tabby' => false, 'tamara' => true], $page());
+        $this->assertSame(['tabby' => false, 'tamara' => true, 'apple_pay' => false, 'visa' => false, 'mada' => false, 'mastercard' => false], $page());
     }
 
     public function test_tabby_and_tamara_are_refused_where_the_provider_did_not_turn_them_on(): void

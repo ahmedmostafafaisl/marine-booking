@@ -3,6 +3,7 @@
 namespace Database\Seeders\Bulk;
 
 use Database\Seeders\Bulk\Concerns\IteratesBulkActivities;
+use Database\Seeders\Concerns\ArabicCatalog;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,12 +42,14 @@ class BulkActivityFeatureValueSeeder extends BulkSeeder
                 }
             }
         })());
+
+        $this->backfillArabic('activity_feature_values', 'value_text', 'value_text_ar');
     }
 
-    /** @return array{value_text: ?string, value_number: ?float, value_boolean: ?int, value_json: ?string} */
+    /** @return array{value_text: ?string, value_text_ar: ?string, value_number: ?float, value_boolean: ?int, value_json: ?string} */
     private function value(object $definition): array
     {
-        $none = ['value_text' => null, 'value_number' => null, 'value_boolean' => null, 'value_json' => null];
+        $none = ['value_text' => null, 'value_text_ar' => null, 'value_number' => null, 'value_boolean' => null, 'value_json' => null];
         $keys = array_column(json_decode($definition->options ?? '[]', true) ?: [], 'key');
 
         return match ($definition->type) {
@@ -56,7 +59,9 @@ class BulkActivityFeatureValueSeeder extends BulkSeeder
             'boolean' => ['value_boolean' => $this->chance(60) ? 1 : 0] + $none,
             'select' => ['value_text' => $keys ? $this->pick($keys) : null] + $none,
             'multi_select' => ['value_json' => json_encode($keys ? array_map(fn ($i) => $keys[$i], $this->sampleKeys($keys, min(count($keys), $this->rand(1, 3)))) : [])] + $none,
-            default => ['value_text' => $this->pick(['Crystal-clear water', 'Small groups only', 'Sea turtles often seen', 'Perfect for beginners', 'Includes a hot lunch', 'Spectacular coral gardens'])] + $none,
+            default => (fn (string $text) => ['value_text' => $text, 'value_text_ar' => ArabicCatalog::t($text)] + $none)(
+                $this->pick(['Crystal-clear water', 'Small groups only', 'Sea turtles often seen', 'Perfect for beginners', 'Includes a hot lunch', 'Spectacular coral gardens'])
+            ),
         };
     }
 }

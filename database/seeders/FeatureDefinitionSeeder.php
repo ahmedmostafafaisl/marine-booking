@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\FeatureDefinition;
+use Database\Seeders\Concerns\ArabicCatalog;
 use Illuminate\Database\Seeder;
 
 class FeatureDefinitionSeeder extends Seeder
@@ -158,16 +159,30 @@ class FeatureDefinitionSeeder extends Seeder
             }
 
             foreach ($features as $sortOrder => $feature) {
-                FeatureDefinition::firstOrCreate(
+                $definition = FeatureDefinition::firstOrCreate(
                     ['category_id' => $category->id, 'key' => $feature['key']],
                     [
                         'label' => $feature['label'],
+                        'label_ar' => ArabicCatalog::t($feature['label']),
+                        'options_ar' => ArabicCatalog::options($feature['options'] ?? null),
                         'type' => $feature['type'],
                         'options' => $feature['options'] ?? null,
                         'is_required' => $feature['is_required'] ?? false,
                         'sort_order' => $sortOrder,
                     ]
                 );
+
+                // Already there from an earlier run: add the Arabic that is missing, keep any Arabic an admin wrote.
+                $missing = [];
+                if ($definition->label_ar === null && ($ar = ArabicCatalog::t($feature['label'])) !== null) {
+                    $missing['label_ar'] = $ar;
+                }
+                if ($definition->options_ar === null && ($ar = ArabicCatalog::options($feature['options'] ?? null)) !== null) {
+                    $missing['options_ar'] = $ar;
+                }
+                if ($missing !== []) {
+                    $definition->update($missing);
+                }
             }
 
             $seededCategories[] = $category->name;

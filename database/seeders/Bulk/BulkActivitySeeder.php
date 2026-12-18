@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Bulk;
 
+use Database\Seeders\Concerns\ArabicCatalog;
 use Carbon\Carbon;
 use Database\Seeders\Bulk\Concerns\BulkPools;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ class BulkActivitySeeder extends BulkSeeder
             // Almost all belong to an approved provider.
             $provider = $approved && $this->chance(96) ? $this->pick($approved) : $this->pick($providers);
             $category = $this->pick($categories);
-            $title = $this->activityTitle($category->name);
+            [$title, $titleAr] = $this->activityTitles($category->name);
 
             $earliest = Carbon::parse($provider->created_at)->addDays(2);
             $created = $earliest->copy()->addDays($this->rand(0, 420));
@@ -82,8 +83,11 @@ class BulkActivitySeeder extends BulkSeeder
                 'city_id' => $cities[mb_strtolower(trim((string) ($provider->city ?? '')))] ?? null,
                 'is_featured' => $status === 'published' && ! $suspended && $this->chance(10),
                 'title' => $title,
+                'title_ar' => $titleAr,
                 'slug' => Str::slug($title).self::ACTIVITY_SLUG_MARK.$i,
-                'description' => $this->activityDescription($category->name, $provider->city ?? 'Hurghada'),
+                // Picked here, in the literal's own order (after is_featured), exactly where it always was; the Arabic twin comes with it.
+                'description' => ($descriptions = $this->activityDescriptions($category->name, $provider->city ?? 'Hurghada'))[0],
+                'description_ar' => $descriptions[1],
                 'location' => trim(($provider->area ?? '').', '.($provider->city ?? ''), ', '),
                 'meeting_point' => $this->pick(['Marina entrance', 'Main jetty', 'Hotel lobby pickup', 'Beach club reception', 'Port gate 2']),
                 'lat' => round((float) $provider->lat + $this->rand(-500, 500) / 10000, 6),

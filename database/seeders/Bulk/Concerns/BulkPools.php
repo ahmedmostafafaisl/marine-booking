@@ -2,6 +2,8 @@
 
 namespace Database\Seeders\Bulk\Concerns;
 
+use Database\Seeders\Concerns\ArabicCatalog;
+
 /** The vocabulary the Bulk seeders build realistic-looking data from. Plain lists, no database. */
 trait BulkPools
 {
@@ -44,25 +46,61 @@ trait BulkPools
 
     protected function activityTitle(string $category): string
     {
+        return $this->activityTitles($category)[0];
+    }
+
+    /**
+     * The English title and its Arabic twin (null when a part has no Arabic). The words are picked in the order they always were,
+     * so the random sequence, and with it every other generated value, is unchanged.
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    protected function activityTitles(string $category): array
+    {
         $before = ['Sunrise', 'Sunset', 'Private', 'Family', 'Premium', 'Classic', 'Full Day', 'Half Day', 'Beginner', 'Advanced', 'VIP', 'Weekend', 'Hidden Reef', 'Open Water', 'Relaxed'];
         $after = ['Adventure', 'Experience', 'Escape', 'Expedition', 'Trip', 'Tour', 'Day Out', 'Journey', 'Outing', 'Session'];
 
-        return $this->pick($before).' '.$category.' '.$this->pick($after);
+        $b = $this->pick($before);
+        $a = $this->pick($after);
+
+        return [$b.' '.$category.' '.$a, ArabicCatalog::bulkTitle($b, $category, $a)];
     }
 
     protected function activityDescription(string $category, string $city): string
     {
-        return $this->pick([
+        return $this->activityDescriptions($category, $city)[0];
+    }
+
+    /**
+     * The English description and its Arabic twin. Same picks, in the same order, as before.
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    protected function activityDescriptions(string $category, string $city): array
+    {
+        $body = [
             "Join a small group for an unforgettable {$category} outing in {$city}. All equipment and a friendly, experienced crew are included.",
             "A relaxed {$category} experience suitable for first-timers, with clear briefings, safety gear and plenty of time on the water near {$city}.",
             "Discover the best of {$city} on this {$category} trip. Hotel pickup can be arranged, and light refreshments are served on board.",
             "Our most popular {$category} departure from {$city}: small groups, calm waters and a crew that knows every spot worth stopping at.",
-        ]).' '.$this->pick([
+        ];
+        $tail = [
             'Please arrive 30 minutes before departure.',
             'Wear light clothing and bring sun protection.',
             'Bring a towel and a change of clothes.',
             'Trips run in all but the roughest weather.',
-        ]);
+        ];
+
+        $i = $this->pick(array_keys($body));
+        $j = $this->pick(array_keys($tail));
+
+        $categoryAr = ArabicCatalog::t($category);
+        $cityAr = ArabicCatalog::t($city);
+        $ar = $categoryAr !== null && $cityAr !== null
+            ? strtr(ArabicCatalog::BULK_DESCRIPTIONS['ar'][$i], ['{category}' => $categoryAr, '{city}' => $cityAr]).' '.ArabicCatalog::BULK_DESCRIPTIONS['ar_tail'][$j]
+            : null;
+
+        return [$body[$i].' '.$tail[$j], $ar];
     }
 
     /** @return list<string> */

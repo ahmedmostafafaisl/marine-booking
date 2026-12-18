@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\Category;
 use App\Models\FeatureDefinition;
 use App\Models\Provider;
+use Database\Seeders\Concerns\ArabicCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -258,7 +259,9 @@ class ActivitySeeder extends Seeder
                         'provider_id' => $provider->id,
                         'category_id' => $category->id,
                         'title' => $title,
+                        'title_ar' => ArabicCatalog::titleAt($titleFragment, $location),
                         'description' => sprintf($template['description'], $location),
+                        'description_ar' => $this->arabicDescription($template['description'], $location),
                         'location' => $location,
                         'meeting_point' => $template['meeting_points'][$this->globalIndex % count($template['meeting_points'])],
                         'lat' => round(27.9 + (($this->globalIndex % 10) - 5) * 0.3, 6),
@@ -282,6 +285,8 @@ class ActivitySeeder extends Seeder
                 if (! $activity->wasRecentlyCreated && $existing) {
                     // Already fully seeded on a prior run — skip attaching
                     // children again to keep repeated `db:seed` calls safe.
+                    // The Arabic text that is still missing is added, though.
+                    $this->backfillArabic($activity, $titleFragment, $location, $template['description']);
                     $counts['activities']++;
 
                     continue;
@@ -363,7 +368,8 @@ class ActivitySeeder extends Seeder
             $value = $possibleValues[$activity->id % count($possibleValues)];
 
             $columns = match ($definition->type) {
-                'text', 'select' => ['value_text' => is_array($value) ? $value[0] : $value],
+                'text', 'select' => ['value_text' => is_array($value) ? $value[0] : $value]
+                    + ($definition->type === 'text' ? ['value_text_ar' => ArabicCatalog::t(is_array($value) ? $value[0] : $value)] : []),
                 'number' => ['value_number' => $value],
                 'boolean' => ['value_boolean' => (bool) $value],
                 'multi_select' => ['value_json' => is_array($value) ? $value : [$value]],
@@ -376,6 +382,47 @@ class ActivitySeeder extends Seeder
         return $count;
     }
 
+    /** The Arabic of a description template, with the place filled in; null when the template has no Arabic. */
+    protected function arabicDescription(string $englishTemplate, string $location): ?string
+    {
+        $template = ArabicCatalog::description($englishTemplate);
+        $place = ArabicCatalog::t($location);
+
+        return $template !== null && $place !== null ? sprintf($template, $place) : null;
+    }
+
+    /**
+     * An activity seeded before the Arabic columns existed: fills the Arabic that is still NULL (title, description, option
+     * names, requirement texts, booking option names, text feature values). Anything already written is left alone.
+     */
+    protected function backfillArabic(Activity $activity, string $titleFragment, string $location, string $descriptionTemplate): void
+    {
+        $missing = [];
+        if ($activity->title_ar === null && ($ar = ArabicCatalog::titleAt($titleFragment, $location)) !== null) {
+            $missing['title_ar'] = $ar;
+        }
+        if ($activity->description_ar === null && ($ar = $this->arabicDescription($descriptionTemplate, $location)) !== null) {
+            $missing['description_ar'] = $ar;
+        }
+        if ($missing !== []) {
+            $activity->update($missing);
+        }
+
+        foreach ([['options', 'name', 'name_ar'], ['requirements', 'text', 'text_ar'], ['bookingOptions', 'name', 'name_ar']] as [$relation, $en, $ar]) {
+            foreach ($activity->{$relation}()->whereNull($ar)->get() as $row) {
+                if (($text = ArabicCatalog::t($row->getRawOriginal($en))) !== null) {
+                    $row->update([$ar => $text]);
+                }
+            }
+        }
+
+        foreach ($activity->featureValues()->whereNull('value_text_ar')->whereHas('featureDefinition', fn ($q) => $q->where('type', 'text'))->get() as $value) {
+            if (($text = ArabicCatalog::t($value->value_text)) !== null) {
+                $value->update(['value_text_ar' => $text]);
+            }
+        }
+    }
+
     protected function attachOptions(Activity $activity, array $template): int
     {
         $pool = $template['options'];
@@ -385,6 +432,7 @@ class ActivitySeeder extends Seeder
         foreach ($selected as $index => [$name, $price]) {
             $activity->options()->create([
                 'name' => $name,
+                'name_ar' => ArabicCatalog::t($name),
                 'extra_price' => $price,
                 'is_required' => false,
                 'sort_order' => $index,
@@ -403,6 +451,7 @@ class ActivitySeeder extends Seeder
         for ($i = 0; $i < $count; $i++) {
             $activity->requirements()->create([
                 'text' => $pool[($offset + $i) % count($pool)],
+                'text_ar' => ArabicCatalog::t($pool[($offset + $i) % count($pool)]),
                 'is_mandatory' => $i === 0,
                 'sort_order' => $i,
             ]);
@@ -601,6 +650,7 @@ class ActivitySeeder extends Seeder
         foreach ($recipes as $index => $recipe) {
             $optionData = [
                 'name' => $recipe['name'],
+                'name_ar' => ArabicCatalog::t($recipe['name']),
                 'slug' => \Illuminate\Support\Str::slug($recipe['name']),
                 'booking_model' => $recipe['model'],
                 'is_default' => $index === 0,

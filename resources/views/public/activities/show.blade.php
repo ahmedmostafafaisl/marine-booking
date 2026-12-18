@@ -1,7 +1,7 @@
 @extends('public.layout')
 
-@section('title', $activity->localized('title') . ' — ' . config('branding.name'))
-@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($activity->localized('description') ?? ''), 155))
+@section('title', $activity->title . ' — ' . config('branding.name'))
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($activity->description ?? ''), 155))
 
 @section('content')
     <div class="max-w-6xl mx-auto px-6 py-10">
@@ -10,11 +10,11 @@
             <span class="mx-1">/</span>
             @if ($activity->category)
                 <a href="{{ route('public.categories.show', $activity->category) }}" class="hover:text-[var(--brand-accent)]">
-                    {{ $activity->category->localized('name') }}
+                    {{ $activity->category->name }}
                 </a>
                 <span class="mx-1">/</span>
             @endif
-            <span class="text-slate-600">{{ $activity->localized('title') }}</span>
+            <span class="text-slate-600">{{ $activity->title }}</span>
         </nav>
 
         {{-- Gallery --}}
@@ -22,7 +22,7 @@
             @forelse ($activity->images->take(4) as $image)
                 <div class="aspect-video bg-slate-100 {{ $loop->first ? 'col-span-4 md:col-span-2 md:row-span-2' : 'col-span-2 md:col-span-1' }}">
                     <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}"
-                        alt="{{ $activity->localized('title') }}" class="w-full h-full object-cover">
+                        alt="{{ $activity->title }}" class="w-full h-full object-cover">
                 </div>
             @empty
                 <div class="col-span-4 aspect-video bg-slate-100 flex items-center justify-center text-slate-300">
@@ -34,7 +34,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div class="lg:col-span-2 space-y-8">
                 <div>
-                    <h1 class="text-2xl font-semibold mb-2">{{ $activity->localized('title') }}</h1>
+                    <h1 class="text-2xl font-semibold mb-2">{{ $activity->title }}</h1>
                     <div class="flex items-center gap-3 text-sm text-slate-500 mb-4">
                         @if ($activity->reviews_count > 0)
                             <span class="text-amber-500 font-medium">★ {{ number_format((float) $activity->average_rating, 1) }}</span>
@@ -47,8 +47,8 @@
                             <span>{{ $activity->location }}</span>
                         @endif
                     </div>
-                    @if ($activity->localized('description'))
-                        <p class="text-slate-600 leading-relaxed">{{ $activity->localized('description') }}</p>
+                    @if ($activity->description)
+                        <p class="text-slate-600 leading-relaxed">{{ $activity->description }}</p>
                     @endif
                 </div>
 
@@ -58,16 +58,12 @@
                         <div class="grid grid-cols-2 gap-3 text-sm">
                             @foreach ($activity->featureValues as $featureValue)
                                 <div class="flex justify-between border-b border-slate-100 pb-2">
-                                    <span class="text-slate-500">{{ $featureValue->featureDefinition->localized('label') }}</span>
+                                    <span class="text-slate-500">{{ $featureValue->featureDefinition->label }}</span>
                                     <span class="text-slate-800">
                                         @if (is_bool($featureValue->value))
                                             {{ $featureValue->value ? __('public.activity.yes') : __('public.activity.no') }}
                                         @elseif (is_array($featureValue->value))
                                             {{ implode(', ', $featureValue->value) }}
-                                        @elseif ($featureValue->featureDefinition->type === 'text')
-                                            {{ $featureValue->localized('value_text') }}
-                                        @elseif ($featureValue->featureDefinition->type === 'select')
-                                            {{ collect($featureValue->featureDefinition->localizedOptions())->firstWhere('key', $featureValue->value)['label'] ?? $featureValue->value }}
                                         @else
                                             {{ $featureValue->value }}
                                         @endif
@@ -83,7 +79,7 @@
                         <h2 class="font-semibold text-slate-800 mb-3">{{ __('public.activity.requirements_title') }}</h2>
                         <ul class="text-sm text-slate-600 space-y-1.5 list-disc ps-5">
                             @foreach ($activity->requirements as $requirement)
-                                <li>{{ $requirement->localized('text') }}{{ $requirement->is_mandatory ? '' : ' (' . __('public.activity.optional') . ')' }}</li>
+                                <li>{{ $requirement->text }}{{ $requirement->is_mandatory ? '' : ' (' . __('public.activity.optional') . ')' }}</li>
                             @endforeach
                         </ul>
                     </div>
@@ -151,9 +147,9 @@
 
                     @forelse ($activity->bookingOptions as $option)
                         <div class="border-b border-slate-100 pb-4 mb-4 last:border-0 last:mb-0 last:pb-0">
-                            <p class="font-medium text-slate-800">{{ $option->localized('name') }}</p>
-                            @if ($option->localized('description'))
-                                <p class="text-xs text-slate-500 mb-2">{{ $option->localized('description') }}</p>
+                            <p class="font-medium text-slate-800">{{ $option->name }}</p>
+                            @if ($option->description)
+                                <p class="text-xs text-slate-500 mb-2">{{ $option->description }}</p>
                             @endif
                             @foreach ($option->pricingRules as $rule)
                                 <div class="flex justify-between text-sm text-slate-600">

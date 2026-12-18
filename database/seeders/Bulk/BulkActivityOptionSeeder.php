@@ -3,6 +3,7 @@
 namespace Database\Seeders\Bulk;
 
 use Database\Seeders\Bulk\Concerns\BulkPools;
+use Database\Seeders\Concerns\ArabicCatalog;
 use Database\Seeders\Bulk\Concerns\IteratesBulkActivities;
 
 /**
@@ -32,7 +33,9 @@ class BulkActivityOptionSeeder extends BulkSeeder
                         'uuid' => $this->uuid('add-on', "{$activity->id}-{$index}"),
                         'activity_id' => $activity->id,
                         'name' => $pool[$index],
+                        'name_ar' => ArabicCatalog::t($pool[$index]),
                         'description' => null,
+                        'description_ar' => null,
                         'extra_price' => $this->pick([50, 75, 100, 150, 200, 300]),
                         'is_required' => $this->chance(8) ? 1 : 0,
                         'max_quantity' => $this->pick([null, 2, 4, 10]),
@@ -43,5 +46,7 @@ class BulkActivityOptionSeeder extends BulkSeeder
                 }
             }
         })());
+
+        $this->backfillArabic('activity_options', 'name', 'name_ar');
     }
 }

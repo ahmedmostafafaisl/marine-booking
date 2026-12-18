@@ -9,15 +9,15 @@ Categories, activities, booking options, activity options, requirements and feat
 - A **title / name / text / label needs at least one of the two languages**; a description may be left out in both.
 - A new database column is `NULL` for every existing row. An English column that is NOT NULL in the schema holds `''` when a row was written in Arabic only (the English columns were not altered).
 
-| Entity | English | Arabic (new) | One of the two required |
-|---|---|---|---|
-| Category | `name`, `description` | `name_ar`, `description_ar` | `name` |
-| Activity | `title`, `description` | `title_ar`, `description_ar` | `title` |
-| Booking option | `name`, `description` | `name_ar`, `description_ar` | `name` |
-| Activity option | `name`, `description` | `name_ar`, `description_ar` | `name` |
-| Requirement | `text` | `text_ar` | `text` |
-| Feature definition | `label`, `options` | `label_ar`, `options_ar` | `label`; and for select / multi-select, `options` or `options_ar` |
-| Feature value (text type) | `features.{key}` | `features_ar.{key}` | only if the feature is required: either one |
+| Entity                    | English                | Arabic (new)                 | One of the two required                                           |
+| ------------------------- | ---------------------- | ---------------------------- | ----------------------------------------------------------------- |
+| Category                  | `name`, `description`  | `name_ar`, `description_ar`  | `name`                                                            |
+| Activity                  | `title`, `description` | `title_ar`, `description_ar` | `title`                                                           |
+| Booking option            | `name`, `description`  | `name_ar`, `description_ar`  | `name`                                                            |
+| Activity option           | `name`, `description`  | `name_ar`, `description_ar`  | `name`                                                            |
+| Requirement               | `text`                 | `text_ar`                    | `text`                                                            |
+| Feature definition        | `label`, `options`     | `label_ar`, `options_ar`     | `label`; and for select / multi-select, `options` or `options_ar` |
+| Feature value (text type) | `features.{key}`       | `features_ar.{key}`          | only if the feature is required: either one                       |
 
 ## Provider API
 
@@ -39,6 +39,14 @@ Every page shows the field in the current language (public `locale:public`, dash
 ## Slugs
 
 An English title/name gives the same slug as before. An Arabic-only one gets a slug from the Arabic text when it can be transliterated by `Str::slug`, otherwise from `activity` / `category` / `option` (unique suffix as before). Existing slugs never change; renaming only the Arabic text does not change the slug.
+
+## Seeders
+
+`php artisan db:seed` (and the bulk seeders) write the Arabic next to the English: categories, feature labels and option lists, activity titles and descriptions, activity options, requirements, booking options and the text feature values. The Arabic lives in one place, `database/seeders/Concerns/ArabicCatalog.php`; a text with no entry there is simply left without Arabic.
+
+- The English data and the random numbers the bulk seeders draw are unchanged (compared before and after: the same rows, the same values).
+- **Running the seeders again on an existing database fills in the Arabic that is still empty.** It never overwrites Arabic that is already there, so a name an admin edited in the dashboard stays.
+- For the bulk activities, the Arabic title and description are written only when the row is created; rows created before the columns existed get Arabic for their categories, options, requirements, booking options, feature labels, option lists and text values, but not for their titles and descriptions (those were generated from random picks that cannot be replayed). `php artisan migrate:fresh --seed` gives everything.
 
 ## Not included (ask if you want them)
 

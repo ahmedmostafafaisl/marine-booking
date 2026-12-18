@@ -3,17 +3,15 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use Database\Seeders\Concerns\ArabicCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class CategorySeeder extends Seeder
 {
     /**
-     * NOTE: the categories table has no translation/localization columns
-     * (single `name` string) — per the "do not invent database columns /
-     * do not modify the category schema" constraint, this seeder does NOT
-     * add Arabic names, since doing so would require a schema change that
-     * was never requested as part of this task. English names only.
+     * The English name stays in `name`; the Arabic one goes in `name_ar`. A category that already exists gets
+     * its Arabic name only if it has none, so a name an admin typed is never overwritten.
      */
     public function run(): void
     {
@@ -33,10 +31,14 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $index => $name) {
-            Category::firstOrCreate(
+            $category = Category::firstOrCreate(
                 ['slug' => Str::slug($name)],
-                ['name' => $name, 'status' => 'active', 'sort_order' => $index]
+                ['name' => $name, 'name_ar' => ArabicCatalog::t($name), 'status' => 'active', 'sort_order' => $index]
             );
+
+            if ($category->name_ar === null && ($ar = ArabicCatalog::t($name)) !== null) {
+                $category->update(['name_ar' => $ar]);
+            }
         }
 
         $this->command->info('Categories seeded: ' . implode(', ', $categories));

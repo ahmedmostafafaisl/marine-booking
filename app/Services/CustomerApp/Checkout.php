@@ -294,7 +294,7 @@ class Checkout
             $details = $this->details($activity, $option, $period, $day, $in);
             $quote = $this->pricing->quote($activity, $option, $period, $details['participants'], $details['quantity'], $details['duration']);
         }
-        $subtotal = (float) $quote['subtotal'];
+        $subtotal = round((float) $quote['subtotal'], 2);
         $couponCode = $in['coupon_code'] ?? null;
         $discount = 0.0;
         $coupon = null;
@@ -314,8 +314,8 @@ class Checkout
             // A booking by time is a number of blocks of `unit_minutes` ("30 minutes"), each at the block price.
             'label' => ($line['type'] ?? null) === 'duration_unit' ? "{$line['unit_minutes']} minutes" : ucfirst((string) ($line['participant_type'] ?? $line['type'])),
             'quantity' => $line['quantity'],
-            'unit_price' => (float) $line['unit_price'],
-            'total' => (float) $line['total'],
+            'unit_price' => round((float) $line['unit_price'], 2),
+            'total' => round((float) $line['total'], 2),
         ] + (isset($line['unit_minutes']) ? ['unit_minutes' => $line['unit_minutes']] : []), $quote['breakdown']);
         $places = $details['guests'];
 
@@ -333,10 +333,10 @@ class Checkout
                 + ($window ? ['from' => $window['from']->format('Y-m-d H:i'), 'to' => $window['to']->format('Y-m-d H:i'), 'minutes' => $window['minutes'], 'duration_label' => self::minutesLabel($window['minutes'])] : []),
             'lines' => $lines,
             // One person's price, as it always was, for a per-person booking; the unit price (of the unit, the hour, the day, the whole booking) for the rest.
-            'unit_price' => $option->booking_model->usesParticipantPricing() ? round($subtotal / max(1, (int) $places), 2) : (float) ($lines[0]['unit_price'] ?? $subtotal),
+            'unit_price' => $option->booking_model->usesParticipantPricing() ? round($subtotal / max(1, (int) $places), 2) : round((float) ($lines[0]['unit_price'] ?? $subtotal), 2),
             'guests' => $places,
             'subtotal' => $subtotal,
-            'discount' => $discount,
+            'discount' => round((float) $discount, 2),
             'service_fee' => $totals['service_fee'],
             'vat' => $totals['vat'],
             'total' => $totals['total'],
