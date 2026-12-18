@@ -153,7 +153,7 @@
                             @endif
                             @foreach ($option->pricingRules as $rule)
                                 <div class="flex justify-between text-sm text-slate-600">
-                                    <span>{{ __('public.activity.participant_types.' . $rule->participant_type->value) }}</span>
+                                    <span>{{ $rule->participant_type ? __('public.activity.participant_types.' . $rule->participant_type->value) : __('public.activity.booking_models.' . ($option->booking_model?->value ?? 'fixed')) }}</span>
                                     <span class="font-medium">{{ number_format((float) $rule->price, 2) }} {{ $rule->currency }}</span>
                                 </div>
                             @endforeach

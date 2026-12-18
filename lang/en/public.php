@@ -119,6 +119,17 @@ return [
             'child' => 'Child',
             'infant' => 'Infant',
         ],
+        'booking_models' => [
+            // The label of a price that is not per adult/child/infant: only per_person pricing has a participant type, every other model has one price.
+            'per_person' => 'Per person',
+            'per_group' => 'Per group',
+            'per_trip' => 'Per trip',
+            'per_unit' => 'Per unit',
+            'per_hour' => 'Per hour',
+            'per_day' => 'Per day',
+            'fixed' => 'Fixed price',
+            'package' => 'Package',
+        ],
         'no_booking_options' => 'No booking options available yet.',
         'book_via_app' => 'Book via Mobile App',
         'book_via_app_note' => 'Download our app to complete your booking.',
