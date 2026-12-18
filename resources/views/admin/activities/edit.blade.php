@@ -157,8 +157,8 @@
 
         {{-- Inclusions and exclusions --}}
         @php
-            $inclusionRows = old('inclusions', $activity->inclusions->map(fn ($i) => ['type' => $i->type, 'description' => $i->description])->all());
-            $inclusionRows = array_pad(array_values($inclusionRows), count($inclusionRows) + 3, ['type' => 'included', 'description' => '']);
+            $inclusionRows = old('inclusions', $activity->inclusions->map(fn ($i) => ['type' => $i->type, 'description' => $i->getRawOriginal('description'), 'description_ar' => $i->description_ar])->all());
+            $inclusionRows = array_pad(array_values($inclusionRows), count($inclusionRows) + 3, ['type' => 'included', 'description' => '', 'description_ar' => '']);
         @endphp
         <form id="inclusions" method="POST" action="{{ route('admin.activities.inclusions', $activity) }}"
             class="bg-white rounded-xl border border-slate-200 p-6 space-y-3 text-sm">
@@ -173,8 +173,11 @@
                         <option value="included" @selected(($row['type'] ?? 'included') === 'included')>{{ __('admin.activities.included') }}</option>
                         <option value="excluded" @selected(($row['type'] ?? '') === 'excluded')>{{ __('admin.activities.excluded') }}</option>
                     </select>
-                    <input type="text" name="inclusions[{{ $i }}][description]" value="{{ $row['description'] ?? '' }}" maxlength="255"
-                        placeholder="{{ __('admin.activities.inclusion_text') }}"
+                    <input type="text" name="inclusions[{{ $i }}][description]" value="{{ $row['description'] ?? '' }}" maxlength="255" lang="en" dir="ltr"
+                        placeholder="{{ __('admin.activities.inclusion_text') }} ({{ __('admin.bilingual.en') }})"
+                        class="flex-1 border border-slate-200 rounded-lg px-3 py-2">
+                    <input type="text" name="inclusions[{{ $i }}][description_ar]" value="{{ $row['description_ar'] ?? '' }}" maxlength="255" lang="ar" dir="rtl"
+                        placeholder="{{ __('admin.activities.inclusion_text') }} ({{ __('admin.bilingual.ar') }})"
                         class="flex-1 border border-slate-200 rounded-lg px-3 py-2">
                 </div>
             @endforeach

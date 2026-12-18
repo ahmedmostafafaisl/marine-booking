@@ -18,7 +18,8 @@ class ActivityInclusionService
             foreach (array_values($items) as $index => $item) {
                 $created->push($activity->inclusions()->create([
                     'type' => $item['type'],
-                    'description' => $item['description'],
+                    'description' => $item['description'] ?? null,
+                    'description_ar' => $item['description_ar'] ?? null,
                     'sort_order' => $index,
                 ]));
             }

@@ -68,6 +68,13 @@ final class ArabicCatalog
         'Signed liability waiver' => 'إقرار إخلاء مسؤولية موقع', 'Good general health' => 'صحة عامة جيدة', 'Closed-toe shoes for the boat' => 'حذاء مغلق للقارب', 'No alcohol before the trip' => 'ممنوع تناول الكحول قبل الرحلة',
         'Advance booking at least 24 hours before' => 'الحجز المسبق قبل ٢٤ ساعة على الأقل', 'Valid diving certification' => 'شهادة غوص سارية', 'Arrive 30 minutes early' => 'الحضور قبل ٣٠ دقيقة',
 
+        // Inclusions and exclusions (demo and bulk)
+        'Safety equipment' => 'معدات السلامة', 'Professional guide' => 'مرشد محترف', 'Bottled water' => 'مياه معبأة', 'Life jackets' => 'سترات النجاة', 'Hotel transportation' => 'المواصلات من الفندق',
+        'Personal expenses' => 'المصاريف الشخصية', 'Gratuities/tips' => 'البقشيش', 'Alcoholic beverages' => 'المشروبات الكحولية', 'Professional photography' => 'التصوير الاحترافي', 'Travel insurance' => 'تأمين السفر',
+        'All safety equipment' => 'جميع معدات السلامة', 'Snorkelling gear' => 'معدات الغطس', 'Soft drinks and water' => 'مشروبات غازية ومياه', 'Hotel pickup and drop-off' => 'التوصيل من الفندق وإليه',
+        'Lunch on board' => 'غداء على المتن', 'Fresh fruit' => 'فواكه طازجة', 'Underwater photos' => 'صور تحت الماء', 'Towels' => 'مناشف', 'Fuel and port fees' => 'الوقود ورسوم الميناء', 'Insurance' => 'التأمين',
+        'Gratuities' => 'البقشيش', 'Alcoholic drinks' => 'المشروبات الكحولية', 'Souvenir photos' => 'صور تذكارية', 'Park entrance fees' => 'رسوم دخول المحمية', 'Equipment rental upgrades' => 'ترقيات تأجير المعدات',
+
         // Booking options
         'Standard' => 'قياسي', 'Private Trip' => 'رحلة خاصة', 'Private Charter' => 'تأجير خاص', 'Per Hour' => 'بالساعة', 'Per Trip' => 'للرحلة', '4 Hour Package' => 'باقة ٤ ساعات',
         'Standard Flight' => 'رحلة قياسية', 'Per Unit' => 'للوحدة', 'Private Group' => 'مجموعة خاصة',

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Bulk;
 
+use Database\Seeders\Concerns\ArabicCatalog;
 use Database\Seeders\Bulk\Concerns\BulkPools;
 use Database\Seeders\Bulk\Concerns\IteratesBulkActivities;
 
@@ -32,6 +33,7 @@ class BulkActivityInclusionSeeder extends BulkSeeder
                             'activity_id' => $activity->id,
                             'type' => $type,
                             'description' => $pool[$index],
+                            'description_ar' => ArabicCatalog::t($pool[$index]),
                             'sort_order' => $order++,
                             'created_at' => $activity->created_at,
                             'updated_at' => $activity->created_at,
@@ -40,5 +42,7 @@ class BulkActivityInclusionSeeder extends BulkSeeder
                 }
             }
         })());
+
+        $this->backfillArabic('activity_inclusions', 'description', 'description_ar');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Provider\Activity;
 
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,7 +18,7 @@ class SyncActivityInclusionsRequest extends FormRequest
         return [
             'inclusions' => ['present', 'array'],
             'inclusions.*.type' => ['required', Rule::in(['included', 'excluded'])],
-            'inclusions.*.description' => ['required', 'string', 'max:255'],
+            ...Bilingual::required('description', 'description_ar', 255, 'inclusions.*.'),
         ];
     }
 }

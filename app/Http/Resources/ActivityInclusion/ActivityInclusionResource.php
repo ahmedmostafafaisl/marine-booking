@@ -14,6 +14,7 @@ class ActivityInclusionResource extends JsonResource
             'uuid' => $this->uuid,
             'type' => $this->type,
             'description' => $this->description,
+            'description_ar' => $this->description_ar,
         ];
     }
 }

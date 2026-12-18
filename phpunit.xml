@@ -25,6 +25,7 @@
         -->
         <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="WEB_DEFAULT_LOCALE" value="en"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
@@ -43,9 +44,6 @@
             HTTP calls to Taqnyat's API on every run (audit CRITICAL-3).
         -->
         <env name="SMS_DRIVER" value="log"/>
-        <!-- Isolate payment gateways from local environment settings. -->
-        <env name="TABBY_ENABLED" value="false" force="true"/>
-        <env name="TAMARA_ENABLED" value="false" force="true"/>
         <!--
             OtpService only honours a fixed code in the "local"/"testing"
             environments (see config/otp.php), and the auth tests sign in

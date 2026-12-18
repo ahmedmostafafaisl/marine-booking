@@ -72,7 +72,7 @@ class UpdateActivityRequest extends FormRequest
 
             'inclusions' => ['sometimes', 'nullable', 'array'],
             'inclusions.*.type' => ['required_with:inclusions', Rule::in(['included', 'excluded'])],
-            'inclusions.*.description' => ['required_with:inclusions', 'string', 'max:255'],
+            ...Bilingual::required('description', 'description_ar', 255, 'inclusions.*.'),
 
             // NOTE: no 'schedule.*.price' rule — see StoreActivityRequest
             // for why this was removed here as part of Module 08 Step 5.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web\Admin\Activity;
 
+use App\Support\Bilingual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class SyncInclusionsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $rows = collect((array) $this->input('inclusions', []))
-            ->filter(fn ($row) => is_array($row) && trim((string) ($row['description'] ?? '')) !== '')
+            ->filter(fn ($row) => is_array($row) && (trim((string) ($row['description'] ?? '')) !== '' || trim((string) ($row['description_ar'] ?? '')) !== ''))
             ->values()
             ->all();
 
@@ -28,7 +29,7 @@ class SyncInclusionsRequest extends FormRequest
         return [
             'inclusions' => ['present', 'array', 'max:50'],
             'inclusions.*.type' => ['required', Rule::in(['included', 'excluded'])],
-            'inclusions.*.description' => ['required', 'string', 'max:255'],
+            ...Bilingual::required('description', 'description_ar', 255, 'inclusions.*.'),
         ];
     }
 

@@ -21,14 +21,27 @@ class SetLocale
     /** The languages the application is translated into (lang/en, lang/ar). */
     public const SUPPORTED = ['en', 'ar'];
 
+    /**
+     * The language the website and the dashboard open in until the visitor picks one with the language switcher (Arabic by default;
+     * WEB_DEFAULT_LOCALE). The mobile APIs are NOT affected: they follow Accept-Language / APP_LOCALE as before.
+     */
+    public static function defaultLocale(): string
+    {
+        $locale = (string) config('app.web_default_locale', 'ar');
+
+        return in_array($locale, self::SUPPORTED, true) ? $locale : 'ar';
+    }
+
     public function handle(Request $request, Closure $next, string $area = 'admin'): Response
     {
         $sessionKey = $area === 'public' ? 'public_locale' : 'admin_locale';
 
-        $locale = $request->session()->get($sessionKey, 'en');
+        $default = self::defaultLocale();
+
+        $locale = $request->session()->get($sessionKey, $default);
 
         if (! in_array($locale, self::SUPPORTED, true)) {
-            $locale = 'en';
+            $locale = $default;
         }
 
         App::setLocale($locale);

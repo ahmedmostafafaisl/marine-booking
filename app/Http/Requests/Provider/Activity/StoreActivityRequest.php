@@ -72,7 +72,7 @@ class StoreActivityRequest extends FormRequest
 
             'inclusions' => ['sometimes', 'nullable', 'array'],
             'inclusions.*.type' => ['required_with:inclusions', Rule::in(['included', 'excluded'])],
-            'inclusions.*.description' => ['required_with:inclusions', 'string', 'max:255'],
+            ...Bilingual::required('description', 'description_ar', 255, 'inclusions.*.'),
 
             // NOTE: no 'schedule.*.price' rule — pricing moved to
             // ActivityBookingOption/ActivityPricingRule in Module 08.

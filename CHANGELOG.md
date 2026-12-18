@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Arabic default + bilingual inclusions
+- Website and dashboard default to Arabic (`WEB_DEFAULT_LOCALE`, default `ar`); APIs unchanged.
+- New `activity_inclusions.description_ar`; inclusions/exclusions are bilingual everywhere (provider app, dashboard, customer app, website, seeders).
+- Public activity page shows multi-select feature values with translated option labels.
+
 ## Unreleased: Arabic and English content (branch `feat/arabic-english-content`)
 
 Categories, activities, booking options, activity options, requirements and features can be added, edited and shown in Arabic, English or both. Full description: `docs/ARABIC_ENGLISH_CONTENT.md`.

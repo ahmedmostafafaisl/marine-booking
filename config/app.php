@@ -80,6 +80,11 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    | Language the website and the dashboard open in (a visitor's own choice from the language switcher wins). The APIs ignore this.
+    */
+    'web_default_locale' => env('WEB_DEFAULT_LOCALE', 'ar'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

@@ -55,8 +55,8 @@ class ActivityDetails
             'is_certified' => $provider?->verification_status === 'verified',
             'languages' => [],
             'description' => $a->localized('description'),
-            'included' => $a->inclusions->where('type', 'included')->sortBy('sort_order')->pluck('description')->values()->all(),
-            'not_included' => $a->inclusions->where('type', 'excluded')->sortBy('sort_order')->pluck('description')->values()->all(),
+            'included' => $a->inclusions->where('type', 'included')->sortBy('sort_order')->map(fn ($i) => $i->localized('description'))->values()->all(),
+            'not_included' => $a->inclusions->where('type', 'excluded')->sortBy('sort_order')->map(fn ($i) => $i->localized('description'))->values()->all(),
             'safety_instructions' => $a->requirements->sortBy('sort_order')->map(fn ($r) => $r->localized('text'))->values()->all(),
             'cancellation_rules' => $this->policy->rules(),
             // There is no weather service behind the platform, so no weather is shown rather than an invented one.

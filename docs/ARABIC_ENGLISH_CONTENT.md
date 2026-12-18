@@ -9,15 +9,15 @@ Categories, activities, booking options, activity options, requirements and feat
 - A **title / name / text / label needs at least one of the two languages**; a description may be left out in both.
 - A new database column is `NULL` for every existing row. An English column that is NOT NULL in the schema holds `''` when a row was written in Arabic only (the English columns were not altered).
 
-| Entity                    | English                | Arabic (new)                 | One of the two required                                           |
-| ------------------------- | ---------------------- | ---------------------------- | ----------------------------------------------------------------- |
-| Category                  | `name`, `description`  | `name_ar`, `description_ar`  | `name`                                                            |
-| Activity                  | `title`, `description` | `title_ar`, `description_ar` | `title`                                                           |
-| Booking option            | `name`, `description`  | `name_ar`, `description_ar`  | `name`                                                            |
-| Activity option           | `name`, `description`  | `name_ar`, `description_ar`  | `name`                                                            |
-| Requirement               | `text`                 | `text_ar`                    | `text`                                                            |
-| Feature definition        | `label`, `options`     | `label_ar`, `options_ar`     | `label`; and for select / multi-select, `options` or `options_ar` |
-| Feature value (text type) | `features.{key}`       | `features_ar.{key}`          | only if the feature is required: either one                       |
+| Entity | English | Arabic (new) | One of the two required |
+|---|---|---|---|
+| Category | `name`, `description` | `name_ar`, `description_ar` | `name` |
+| Activity | `title`, `description` | `title_ar`, `description_ar` | `title` |
+| Booking option | `name`, `description` | `name_ar`, `description_ar` | `name` |
+| Activity option | `name`, `description` | `name_ar`, `description_ar` | `name` |
+| Requirement | `text` | `text_ar` | `text` |
+| Feature definition | `label`, `options` | `label_ar`, `options_ar` | `label`; and for select / multi-select, `options` or `options_ar` |
+| Feature value (text type) | `features.{key}` | `features_ar.{key}` | only if the feature is required: either one |
 
 ## Provider API
 
@@ -51,3 +51,10 @@ An English title/name gives the same slug as before. An Arabic-only one gets a s
 ## Not included (ask if you want them)
 
 `location`, `meeting_point`, inclusions/exclusions text and the activity's city are not in the list you gave, so they are unchanged (cities already have `name_en` / `name_ar`).
+
+## Inclusions / exclusions, and Arabic as the default language
+
+- `activity_inclusions.description_ar` (new, nullable). Provider app (`inclusions[].description` / `description_ar`, either or both required), dashboard (Activity > Inclusions has an English and an Arabic input per row), resources (`description_ar`), customer app (`included` / `not_included` are returned in the request language, falling back to the other one), website.
+- Multi-select feature values on the website are shown with their translated option labels (not the raw keys such as `bcd`).
+- The website and the dashboard now open in **Arabic** until the visitor picks a language (`WEB_DEFAULT_LOCALE`, default `ar`; set `en` to go back). The mobile APIs are unchanged: they follow `Accept-Language`.
+- Existing rows only get Arabic when it is stored: run `php artisan migrate` then `php artisan db:seed` (the seeders back-fill empty Arabic columns, never overwrite) or edit them in the dashboard.

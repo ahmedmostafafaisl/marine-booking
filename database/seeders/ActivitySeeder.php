@@ -408,7 +408,7 @@ class ActivitySeeder extends Seeder
             $activity->update($missing);
         }
 
-        foreach ([['options', 'name', 'name_ar'], ['requirements', 'text', 'text_ar'], ['bookingOptions', 'name', 'name_ar']] as [$relation, $en, $ar]) {
+        foreach ([['options', 'name', 'name_ar'], ['requirements', 'text', 'text_ar'], ['bookingOptions', 'name', 'name_ar'], ['inclusions', 'description', 'description_ar']] as [$relation, $en, $ar]) {
             foreach ($activity->{$relation}()->whereNull($ar)->get() as $row) {
                 if (($text = ArabicCatalog::t($row->getRawOriginal($en))) !== null) {
                     $row->update([$ar => $text]);
@@ -474,6 +474,7 @@ class ActivitySeeder extends Seeder
             $activity->inclusions()->create([
                 'type' => 'included',
                 'description' => $inclusionsPool[($activity->id + $i) % count($inclusionsPool)],
+                'description_ar' => ArabicCatalog::t($inclusionsPool[($activity->id + $i) % count($inclusionsPool)]),
                 'sort_order' => $sortOrder++,
             ]);
         }
@@ -482,6 +483,7 @@ class ActivitySeeder extends Seeder
             $activity->inclusions()->create([
                 'type' => 'excluded',
                 'description' => $exclusionsPool[($activity->id + $i) % count($exclusionsPool)],
+                'description_ar' => ArabicCatalog::t($exclusionsPool[($activity->id + $i) % count($exclusionsPool)]),
                 'sort_order' => $sortOrder++,
             ]);
         }

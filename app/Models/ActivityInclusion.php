@@ -7,7 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActivityInclusion extends Model
 {
-    use HasUuid;
+    use HasUuid, \App\Traits\HasArabicTranslations;
+
+    /** English fields that also have an `_ar` column (see HasArabicTranslations). */
+    protected array $translatable = ['description'];
+
+    /** Of those, the ones whose English column is NOT NULL. */
+    protected array $requiredTranslatable = ['description'];
 
     protected $attributes = [
         'sort_order' => 0,
@@ -17,6 +23,7 @@ class ActivityInclusion extends Model
         'activity_id',
         'type',
         'description',
+        'description_ar',
         'sort_order',
     ];
 
