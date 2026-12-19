@@ -156,8 +156,12 @@ Route::middleware(['auth:sanctum', 'ability:provider'])->prefix('provider')->nam
         Route::get('/activities/{activity}/reservations', [ReservationController::class, 'forActivity'])
             ->name('activities.reservations.index');
 
+        Route::get('/devices', [DeviceController::class, 'index'])
+            ->name('devices.index');
         Route::post('/devices', [DeviceController::class, 'store'])
             ->name('devices.store');
+        Route::match(['put', 'patch'], '/devices/{fcmToken}', [DeviceController::class, 'update'])
+            ->name('devices.update');
         Route::delete('/devices/{fcmToken}', [DeviceController::class, 'destroy'])
             ->name('devices.destroy');
 
@@ -192,8 +196,12 @@ Route::middleware(['auth:sanctum', 'ability:customer'])->prefix('customer')->nam
     Route::get('/payments/{payment}', [PaymentController::class, 'show'])
         ->name('payments.show');
 
+    Route::get('/devices', [DeviceController::class, 'index'])
+        ->name('devices.index');
     Route::post('/devices', [DeviceController::class, 'store'])
         ->name('devices.store');
+    Route::match(['put', 'patch'], '/devices/{fcmToken}', [DeviceController::class, 'update'])
+        ->name('devices.update');
     Route::delete('/devices/{fcmToken}', [DeviceController::class, 'destroy'])
         ->name('devices.destroy');
 
@@ -282,8 +290,12 @@ Route::middleware(['auth:sanctum', 'staff.api'])->prefix('admin')->name('api.adm
     Route::post('/payments/{payment}/refund', [App\Http\Controllers\Api\Admin\PaymentController::class, 'refund'])
         ->name('payments.refund');
 
+    Route::get('/devices', [DeviceController::class, 'index'])
+        ->name('devices.index');
     Route::post('/devices', [DeviceController::class, 'store'])
         ->name('devices.store');
+    Route::match(['put', 'patch'], '/devices/{fcmToken}', [DeviceController::class, 'update'])
+        ->name('devices.update');
     Route::delete('/devices/{fcmToken}', [DeviceController::class, 'destroy'])
         ->name('devices.destroy');
 

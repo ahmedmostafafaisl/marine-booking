@@ -19,6 +19,11 @@ class NotificationController extends CustomerAppController
         return $this->page($page, collect($page->items())->map(fn ($n) => $this->notifications->present($n))->all());
     }
 
+    public function unreadCount(Request $request)
+    {
+        return $this->ok(['count' => $this->notifications->query($request->user())->whereNull('read_at')->count()]);
+    }
+
     /** Safe to repeat. Another customer's notification, and one that does not exist, are both "not found". */
     public function read(Request $request, string $id)
     {

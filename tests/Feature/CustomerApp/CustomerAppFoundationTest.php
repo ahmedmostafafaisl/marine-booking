@@ -34,7 +34,7 @@ class CustomerAppFoundationTest extends TestCase
 
         // The specification's 34, the coupon check an activity has (POST /activities/{id}/coupons/validate), paying for a booking again (POST /bookings/{id}/pay) and a provider's page, reviews
         // and activities (GET /providers/{id}, /reviews, /activities), and the website's content with its chat paragraph (GET /site-settings, /settings/chat), and the live chat (POST /activities/{id}/conversation, GET /chat/realtime, POST /conversations/{id}/delivered and /read).
-        $this->assertCount(45, $routes);
+        $this->assertCount(50, $routes); // + the push devices (GET, POST, PUT|PATCH, DELETE /devices) and GET /notifications/unread-count
         foreach ($routes as $route) {
             $this->assertSame('customer-app', $route->getAction('envelope'), $route->uri());
         }
@@ -45,10 +45,10 @@ class CustomerAppFoundationTest extends TestCase
         $provider = $this->approvedProvider();
         $needsCustomer = [['GET', '/favorites'], ['POST', '/favorites/1'], ['DELETE', '/favorites/1'], ['POST', '/activities/1/reviews'], ['POST', '/conversations'], ['GET', '/conversations'],
             ['GET', '/conversations/1/messages'], ['POST', '/conversations/1/messages'], ['POST', '/bookings/summary'], ['POST', '/bookings'], ['GET', '/bookings'], ['GET', '/bookings/1'],
-            ['POST', '/bookings/1/cancel'], ['POST', '/bookings/1/pay'], ['POST', '/activities/1/coupons/validate'], ['GET', '/notifications'], ['POST', '/notifications/read-all'], ['POST', '/notifications/x/read'], ['GET', '/profile'], ['POST', '/profile/update'],
+            ['POST', '/bookings/1/cancel'], ['POST', '/bookings/1/pay'], ['POST', '/activities/1/coupons/validate'], ['GET', '/notifications'], ['GET', '/notifications/unread-count'], ['GET', '/devices'], ['POST', '/devices'], ['PUT', '/devices/x'], ['DELETE', '/devices/x'], ['POST', '/notifications/read-all'], ['POST', '/notifications/x/read'], ['GET', '/profile'], ['POST', '/profile/update'],
             ['DELETE', '/profile'], ['POST', '/auth/logout'], ['POST', '/support/tickets']];
 
-        $this->assertCount(23, $needsCustomer, 'Every route that is not open to everyone');
+        $this->assertCount(28, $needsCustomer, 'Every route that is not open to everyone');
 
         foreach ($needsCustomer as [$method, $path]) {
             $nobody = $this->ca(null, $method, $path)->assertUnauthorized();

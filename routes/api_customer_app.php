@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CustomerApp\ConversationController;
 use App\Http\Controllers\Api\CustomerApp\CouponController;
 use App\Http\Controllers\Api\CustomerApp\FavoriteController;
 use App\Http\Controllers\Api\CustomerApp\HomeController;
+use App\Http\Controllers\Api\CustomerApp\DeviceController;
 use App\Http\Controllers\Api\CustomerApp\NotificationController;
 use App\Http\Controllers\Api\CustomerApp\ProfileController;
 use App\Http\Controllers\Api\CustomerApp\ProviderController;
@@ -83,7 +84,14 @@ Route::group(['prefix' => 'customer-app', 'as' => 'customer-app.', 'envelope' =>
         // Start or resume the payment of a booking that is waiting for it: the app's way to get the Tabby or Tamara checkout address (again).
         Route::post('/bookings/{id}/pay', [BookingController::class, 'pay'])->middleware('throttle:customer-app-booking')->name('bookings.pay');
 
+        // Push devices (FCM tokens) of this customer's app.
+        Route::get('/devices', [DeviceController::class, 'index'])->name('devices.index');
+        Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
+        Route::match(['put', 'patch'], '/devices/{fcmToken}', [DeviceController::class, 'update'])->name('devices.update');
+        Route::delete('/devices/{fcmToken}', [DeviceController::class, 'destroy'])->name('devices.destroy');
+
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
 

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\Shared;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Requests\Device\RegisterDeviceRequest;
-use App\Models\Device;
+use App\Http\Requests\Device\UpdateDeviceRequest;
+use App\Http\Resources\Device\DeviceResource;
+use App\Services\DeviceRegistry;
 use Illuminate\Http\Request;
 
 /**
@@ -17,34 +19,34 @@ use Illuminate\Http\Request;
  */
 class DeviceController extends BaseApiController
 {
+    public function __construct(protected DeviceRegistry $devices) {}
+
+    /** The signed-in user's own devices (of the account they are signed into). */
+    public function index(Request $request)
+    {
+        return $this->success(DeviceResource::collection($this->devices->query($request->user())->latest('last_seen_at')->latest('id')->get()));
+    }
+
     public function store(RegisterDeviceRequest $request)
     {
-        $user = $request->user();
-
-        // If this exact token was previously registered to a DIFFERENT
-        // user (a real, common scenario: app reinstall, or logout then
-        // login as someone else on the same physical device), remove
-        // that stale row first — otherwise the old user would keep
-        // receiving pushes meant for this device too.
-        Device::where('fcm_token', $request->input('fcm_token'))
-            ->where('user_id', '!=', $user->id)
-            ->delete();
-
-        // Which app this is, from the token it signed in with (`customer` or `provider`; staff have neither): a message for the customer account is not pushed to the provider app.
-        $token = $user->currentAccessToken();
-        $account = collect(['customer', 'provider'])->first(fn ($a) => $token && method_exists($token, 'can') && $token->can($a));
-
-        $user->devices()->updateOrCreate(
-            ['fcm_token' => $request->input('fcm_token')],
-            ['platform' => $request->input('platform'), 'account' => $account, 'last_seen_at' => now()]
-        );
+        $this->devices->register($request->user(), $request->input('fcm_token'), $request->input('platform'));
 
         return $this->success(null, 'Device registered successfully.');
     }
 
+    /** New token (FCM rotates them) and/or platform of one of the user's devices, found by its current token. */
+    public function update(UpdateDeviceRequest $request, string $fcmToken)
+    {
+        $device = $this->devices->update($request->user(), $fcmToken, $request->only(['fcm_token', 'platform']));
+
+        abort_if(! $device, 404, 'Device not found.');
+
+        return $this->success(new DeviceResource($device), 'Device updated successfully.');
+    }
+
     public function destroy(Request $request, string $fcmToken)
     {
-        $request->user()->devices()->where('fcm_token', $fcmToken)->delete();
+        $this->devices->remove($request->user(), $fcmToken);
 
         return $this->noContent('Device unregistered successfully.');
     }

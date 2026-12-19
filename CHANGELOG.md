@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — device endpoints
+- `GET` and `PUT|PATCH` for push devices on the customer, provider and admin APIs; the customer app gets `GET/POST/PUT|PATCH/DELETE /customer-app/devices` and `GET /customer-app/notifications/unread-count`. Shared logic in `DeviceRegistry`. See docs/DEVICES_AND_NOTIFICATIONS.md.
+
 ## Unreleased — Arabic default + bilingual inclusions
 - Website and dashboard default to Arabic (`WEB_DEFAULT_LOCALE`, default `ar`); APIs unchanged.
 - New `activity_inclusions.description_ar`; inclusions/exclusions are bilingual everywhere (provider app, dashboard, customer app, website, seeders).
