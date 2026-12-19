@@ -47,16 +47,9 @@ class ProviderAuthService
             return;
         }
 
-        if (! $ownerName || ! $businessName) {
-            throw ValidationException::withMessages([
-                'owner_name' => ['Owner name and business name are required to register.'],
-                'business_name' => ['Owner name and business name are required to register.'],
-            ]);
-        }
-
         $this->otpService->issue($phone, 'registration', null, [
-            'owner_name' => $ownerName,
-            'business_name' => $businessName,
+            'owner_name' => $ownerName ?: null,
+            'business_name' => $businessName ?: null,
             'sex' => $sex,
         ]);
     }
@@ -98,7 +91,7 @@ class ProviderAuthService
             $payload = $otp->payload;
 
             $user = $this->userRepository->create([
-                'name' => $payload['owner_name'],
+                'name' => $payload['owner_name'] ?? null,
                 'sex' => $payload['sex'] ?? null,
                 'phone' => $phone,
                 'user_type' => 'provider',
@@ -108,8 +101,8 @@ class ProviderAuthService
 
             $this->providerRepository->create([
                 'user_id' => $user->id,
-                'business_name' => $payload['business_name'],
-                'slug' => $this->generateUniqueSlug($payload['business_name']),
+                'business_name' => $payload['business_name'] ?? null,
+                'slug' => $this->generateUniqueSlug($payload['business_name'] ?? null),
             ]);
 
             return $this->accounts->session($user, 'provider', $user->createToken('provider-auth', ['provider'])->plainTextToken);
@@ -121,9 +114,10 @@ class ProviderAuthService
         $user->currentAccessToken()?->delete();
     }
 
-    protected function generateUniqueSlug(string $businessName): string
+    protected function generateUniqueSlug(?string $businessName): string
     {
-        $base = Str::slug($businessName);
+        // No business name yet: a neutral unique slug (the provider can set the name later).
+        $base = Str::slug((string) $businessName) ?: 'provider-'.Str::lower(Str::random(8));
         $slug = $base;
         $suffix = 1;
 

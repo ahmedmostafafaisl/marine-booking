@@ -11,13 +11,21 @@ class ProviderOtpAuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_new_phone_requesting_otp_requires_registration_fields(): void
+    public function test_new_phone_can_register_with_only_a_phone_number(): void
     {
-        $response = $this->postJson('/api/v1/auth/provider/otp/request', [
-            'phone' => '0511111199',
-        ]);
+        $this->postJson('/api/v1/auth/provider/otp/request', ['phone' => '0511111199'])->assertOk();
 
-        $response->assertStatus(422)->assertJson(['success' => false]);
+        $response = $this->postJson('/api/v1/auth/provider/otp/verify', ['phone' => '0511111199', 'code' => '1234'])->assertOk()
+            ->assertJsonPath('data.user.type', 'provider')
+            ->assertJsonPath('data.user.business_name', null);
+
+        $this->assertNotEmpty($response->json('data.user.slug'));
+        $this->assertDatabaseHas('users', ['phone' => '0511111199', 'user_type' => 'provider', 'name' => null]);
+
+        // A second one gets its own slug.
+        $this->postJson('/api/v1/auth/provider/otp/request', ['phone' => '0511111198'])->assertOk();
+        $this->postJson('/api/v1/auth/provider/otp/verify', ['phone' => '0511111198', 'code' => '1234'])->assertOk();
+        $this->assertSame(2, \DB::table('providers')->distinct()->count('slug'));
     }
 
     public function test_new_phone_can_request_registration_otp_with_full_details(): void

@@ -106,11 +106,12 @@ class CustomerRegistrationCityTest extends TestCase
         $this->postJson(self::REQUEST, ['phone' => '0551234567', 'name' => 'Layla', 'city' => str_repeat('a', 120)])->assertSuccessful();
     }
 
-    public function test_a_city_alone_does_not_register_anyone_the_name_is_still_required(): void
+    public function test_a_phone_alone_can_register_the_name_and_city_are_optional(): void
     {
-        $this->postJson(self::REQUEST, ['phone' => '0551234567', 'city' => 'Jeddah'])->assertStatus(422)->assertJsonValidationErrors('name');
+        $this->postJson(self::REQUEST, ['phone' => '0551234567'])->assertOk();
+        $this->postJson('/api/v1/auth/customer/otp/verify', ['phone' => '0551234567', 'code' => '1234'])->assertOk();
 
-        $this->assertSame(0, DB::table('users')->count());
+        $this->assertDatabaseHas('users', ['phone' => '0551234567', 'user_type' => 'customer', 'name' => null, 'sex' => null]);
     }
 
     // --- A customer who already has an account -----------------------------------------------------------------------

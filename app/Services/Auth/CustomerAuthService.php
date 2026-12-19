@@ -42,14 +42,8 @@ class CustomerAuthService
             return;
         }
 
-        if (! $name) {
-            throw ValidationException::withMessages([
-                'name' => ['Name is required to register.'],
-            ]);
-        }
-
         // The city is kept with the pending registration, and saved on the customer when the code is verified and the account is made.
-        $this->otpService->issue($phone, 'registration', null, ['name' => $name, 'city' => $city, 'sex' => $sex]);
+        $this->otpService->issue($phone, 'registration', null, ['name' => $name ?: null, 'city' => $city, 'sex' => $sex]);
     }
 
     public function resendOtp(string $phone): void
@@ -91,7 +85,7 @@ class CustomerAuthService
             $payload = $otp->payload;
 
             $user = $this->userRepository->create([
-                'name' => $payload['name'],
+                'name' => $payload['name'] ?? null,
                 'sex' => $payload['sex'] ?? null,
                 'phone' => $phone,
                 'user_type' => 'customer',
